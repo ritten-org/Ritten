@@ -96,6 +96,16 @@ public class DockerClientTests
     }
 
     [Fact]
+    public async Task Run_RunsAsTheUserGiven_ThroughTheEntrypointGiven()
+    {
+        var run = new ContainerRun("org/tool:1.0", ["-R", "1000:1000", "/state"]) { User = "0:0", Entrypoint = "chown" };
+
+        await _docker.Run(run, TestContext.Current.CancellationToken);
+
+        _commands.Executed.ShouldHaveSingleItem().Arguments.ShouldBe(["run", "--rm", "--user", "0:0", "--entrypoint", "chown", "org/tool:1.0", "-R", "1000:1000", "/state"]);
+    }
+
+    [Fact]
     public async Task ComposeUp_ConvergesFromTheProjectWithTheEnvironmentGiven()
     {
         await _docker.ComposeUp(new PhysicalDirectory("/srv/stack"), EnvironmentVariables.From(new Dictionary<string, string> { ["DB_PASSWORD"] = "pg" }), TestContext.Current.CancellationToken);
