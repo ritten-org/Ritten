@@ -39,6 +39,16 @@ internal sealed class DockerClient(ICommandRunner commands) : IDocker
     public async Task Run(ContainerRun run, CancellationToken ct = default)
     {
         var arguments = new List<string> { "run", "--rm" };
+        if (run.User is { } user)
+        {
+            arguments.AddRange(["--user", user]);
+        }
+
+        if (run.Entrypoint is { } entrypoint)
+        {
+            arguments.AddRange(["--entrypoint", entrypoint]);
+        }
+
         if (run.Network is { } network)
         {
             arguments.AddRange(["--network", network]);

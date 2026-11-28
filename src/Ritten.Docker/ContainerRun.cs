@@ -24,4 +24,14 @@ public sealed record ContainerRun(string Image, IReadOnlyList<string> Arguments)
     /// A network to join, when the container must reach others by name.
     /// </summary>
     public string? Network { get; init; }
+
+    /// <summary>
+    /// Who the container runs as: <c>docker run --user</c> (<c>1000:1000</c>).
+    /// </summary>
+    public string? User { get; init; }
+
+    /// <summary>
+    /// The program to run in place of the image's entrypoint.
+    /// </summary>
+    public string? Entrypoint { get; init; }
 }
