@@ -19,4 +19,9 @@ public sealed record ComposeService(
     /// The name it gives its container, when it gives one (<c>container_name</c>).
     /// </summary>
     public string? ContainerName { get; init; }
+
+    /// <summary>
+    /// What it mounts: its binds, volumes and tmpfs mounts.
+    /// </summary>
+    public IReadOnlyList<ComposeVolume> Volumes { get; init; } = [];
 }
