@@ -240,7 +240,13 @@ public class DockerClientTests
                     { "mode": "ingress", "target": 80, "published": "8080", "protocol": "tcp" },
                     { "mode": "ingress", "target": 9000, "published": "9000-9001", "host_ip": "127.0.0.1" }
                   ],
-                  "networks": { "default": null }
+                  "networks": { "default": null },
+                  "volumes": [
+                    { "type": "bind", "source": "/home/lab/Docker/web", "target": "/data", "bind": {} },
+                    { "type": "bind", "source": "/srv/stack/conf.yaml", "target": "/etc/conf.yaml", "read_only": true, "bind": {} },
+                    { "type": "volume", "source": "cache", "target": "/cache", "volume": {} },
+                    { "type": "tmpfs", "target": "/tmp" }
+                  ]
                 },
                 "db": { "image": "postgres", "network_mode": "service:web" }
               },
@@ -256,11 +262,19 @@ public class DockerClientTests
         services.Select(service => service.Name).ShouldBe(["db", "web"]);
         services[0].NetworkMode.ShouldBe("service:web");
         services[0].Ports.ShouldBeEmpty();
+        services[0].Volumes.ShouldBeEmpty();
         var web = services[1];
         web.ContainerName.ShouldBe("web-1");
         web.Labels.ShouldBe(new Dictionary<string, string> { ["lab.area"] = "media" });
         web.Environment.ShouldBe(new Dictionary<string, string?> { ["TOKEN"] = "x", ["UNSET"] = null });
         web.Ports.ShouldBe([new ComposePort(80, 8080, null, "tcp"), new ComposePort(9000, null, "127.0.0.1", "tcp")]);
+        web.Volumes.ShouldBe([
+            new ComposeVolume("bind", "/home/lab/Docker/web", "/data"),
+            new ComposeVolume("bind", "/srv/stack/conf.yaml", "/etc/conf.yaml", ReadOnly: true),
+            new ComposeVolume("volume", "cache", "/cache"),
+            new ComposeVolume("tmpfs", null, "/tmp")
+        ]);
+        web.Volumes.Count(volume => volume.IsBind).ShouldBe(2);
 
         var command = _commands.Executed.ShouldHaveSingleItem();
         command.Arguments.ShouldBe(["compose", "--project-directory", Path.GetFullPath("/srv/stack"), "config", "--format", "json"]);
