@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <Title>Ritten.Npm</Title>
-    <Description>npm projects for Ritten workflows: install, lint, build and test.</Description>
-    <PackageTags>devops;cicd;build;automation;workflows;pipelines;npm;node;javascript;typescript</PackageTags>
+    <Description>npm projects for Ritten workflows: install, lint, build, test, pack and publish.</Description>
+    <PackageTags>devops;cicd;build;automation;workflows;pipelines;npm;node;publish;javascript;typescript</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>
