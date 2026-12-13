@@ -16,7 +16,7 @@ public class NpmInstall(INpm npm)
     /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
     public async Task<StepResult> Run(NpmProject project, CancellationToken cancellationToken = default)
     {
-        await npm.Install(project, cancellationToken);
+        await npm.Install(project, ct: cancellationToken);
         return StepResult.Successful;
     }
 }

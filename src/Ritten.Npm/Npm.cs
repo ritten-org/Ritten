@@ -19,9 +19,17 @@ internal sealed class Npm(ICommandRunner commands) : INpm
         commands.Run(configure(Command.Create("npm")), ct);
 
     /// <inheritdoc />
-    public async Task Install(NpmProject project, CancellationToken ct = default) =>
+    public async Task Install(NpmProject project, EnvironmentVariables? environment = null, CancellationToken ct = default)
+    {
         // Nothing to report about the advisories and the funding while installing.
-        await commands.Run(In(project, Command.Create("npm").WithArguments("ci", "--no-audit", "--no-fund").WithEffect(CommandEffect.None)).ThrowOnError(), ct);
+        var install = Command.Create("npm").WithArguments("ci", "--no-audit", "--no-fund").WithEffect(CommandEffect.None);
+        if (environment is not null)
+        {
+            install = install.WithEnvironmentVariables(environment);
+        }
+
+        await commands.Run(In(project, install).ThrowOnError(), ct);
+    }
 
     /// <inheritdoc />
     public async Task<NpmScriptResult> Run(NpmProject project, string script, CancellationToken ct = default)

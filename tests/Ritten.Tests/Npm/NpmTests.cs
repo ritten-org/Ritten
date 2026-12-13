@@ -19,13 +19,23 @@ public class NpmTests
     [Fact]
     public async Task Install_IsNpmCi_InTheProject()
     {
-        await Npm().Install(Project, Ct);
+        await Npm().Install(Project, ct: Ct);
 
         var command = _commands.Executed.ShouldHaveSingleItem();
         command.Path.ShouldBe("npm");
         command.Arguments.ShouldBe(["ci", "--no-audit", "--no-fund"]);
         command.WorkingDirectory.ShouldBe("ui");
         command.ThrowsOnError.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Install_RunsWithTheVariablesItIsGiven()
+    {
+        var token = EnvironmentVariableName.From("REGISTRY_TOKEN");
+
+        await Npm().Install(Project, EnvironmentVariables.Empty.With(token, "s3cret"), Ct);
+
+        _commands.Executed.ShouldHaveSingleItem().EnvironmentVariables[token].ShouldBe("s3cret");
     }
 
     [Fact]
@@ -46,7 +56,7 @@ public class NpmTests
     {
         _commands.Respond(command => command.Arguments.Contains("ci"), new CommandResult(1, "", "lock file out of date"));
 
-        await Should.ThrowAsync<CommandFailedException>(() => Npm().Install(Project, Ct));
+        await Should.ThrowAsync<CommandFailedException>(() => Npm().Install(Project, ct: Ct));
     }
 
     [Fact]
