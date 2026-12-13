@@ -11,7 +11,13 @@ public interface INpm : ICommandClient
     /// <summary>
     /// Installs exactly what the project's lock file says, with <c>npm ci</c>; throws when it cannot.
     /// </summary>
-    Task Install(NpmProject project, CancellationToken ct = default);
+    /// <param name="project">The project.</param>
+    /// <param name="environment">
+    /// Variables npm runs with: a registry's token, which the project's <c>.npmrc</c> names
+    /// (<c>//registry.example.dev/:_authToken=${TOKEN}</c>), so it is never written anywhere.
+    /// </param>
+    /// <param name="ct">A token to monitor for cancellation requests.</param>
+    Task Install(NpmProject project, EnvironmentVariables? environment = null, CancellationToken ct = default);
 
     /// <summary>
     /// Runs one of the project's scripts, <c>npm run &lt;script&gt;</c>, and says how it went rather
