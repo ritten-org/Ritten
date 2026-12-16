@@ -29,7 +29,7 @@ public record ToolInstallArgs
     public IDirectory? Source { get; init; }
 
     /// <summary>
-    /// An additional feed to check beside the configured ones.
+    /// The feed to install it from, in place of the configured ones.
     /// </summary>
     public Uri? Feed { get; init; }
 }

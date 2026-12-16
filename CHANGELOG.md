@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.38.0] - 2026-12-16
+
+### Fixed
+
+- **`ToolInstallArgs.Feed` sets feed explicitly (breaking)** using `--source`, instead of `--add-source`. The SDK refuses an added source wherever NuGet's package source mapping is configured.
+
 ## [0.37.0] - 2026-12-13
 
 ### Changed
@@ -480,6 +486,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Initial release.
 
+[0.38.0]: https://github.com/ritten-org/Ritten/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/ritten-org/Ritten/compare/v0.36.0...v0.37.0
 [0.36.0]: https://github.com/ritten-org/Ritten/compare/v0.35.0...v0.36.0
 [0.35.0]: https://github.com/ritten-org/Ritten/compare/v0.34.0...v0.35.0
