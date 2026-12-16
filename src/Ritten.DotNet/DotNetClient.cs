@@ -159,7 +159,7 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
 
         if (args.Feed is { } feed)
         {
-            command = command.AndArguments("--add-source", feed.AbsoluteUri);
+            command = command.AndArguments("--source", feed.AbsoluteUri);
         }
 
         await commands.Run(command.QuietOutput().ThrowOnError(), cancellationToken);

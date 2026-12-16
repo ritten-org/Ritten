@@ -210,7 +210,7 @@ public class DotNetClientTests
         // A tool path is where the tool goes, not where the SDK resolves anything from.
         var command = _commands.Executed.ShouldHaveSingleItem();
         command.Arguments.ShouldBe(["tool", "install", "Wolfe.Lab.Ups", "--tool-path", "/lab/packages/ups-monitor", "--version", "1.0.1",
-            "--add-source", "https://code.example.com/nuget/index.json"]);
+            "--source", "https://code.example.com/nuget/index.json"]);
         command.WorkingDirectory.ShouldBeNull();
     }
 
