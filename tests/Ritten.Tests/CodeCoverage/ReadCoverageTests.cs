@@ -48,7 +48,7 @@ public class ReadCoverageTests
 
         _fileSystem.Temp
             .GetDirectory("test-results")
-            .GetFiles("**/coverage.cobertura.xml")
+            .GetFiles("*.cobertura.xml")
             .Returns(files);
     }
 

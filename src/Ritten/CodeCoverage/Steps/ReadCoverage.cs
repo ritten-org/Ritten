@@ -19,7 +19,7 @@ public class ReadCoverage(IWorkflowLog log, IFileSystem fileSystem)
     {
         var results = fileSystem.Temp.GetDirectory("test-results");
 
-        var files = results.GetFiles("**/coverage.cobertura.xml").ToList();
+        var files = results.GetFiles("*.cobertura.xml").ToList();
         if (files.Count == 0)
         {
             return StepResult.Failed("No coverage reports were produced. Add the Microsoft.Testing.Extensions.CodeCoverage package to your test projects.");

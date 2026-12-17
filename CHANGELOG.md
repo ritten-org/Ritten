@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.39.1] - 2026-12-17
+
+### Fixed
+
+- **Coverage is reliable when several test assemblies run at once.** Each now writes its own report, where a multi-targeted solution's used to overwrite one shared file and intermittently fail `read coverage` with a truncated report.
+- **Coverage counts each test application once**, no longer adding the copies of its report that the test results attach.
+
 ## [0.39.0] - 2026-12-17
 
 ### Added
@@ -492,6 +499,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Initial release.
 
+[0.39.1]: https://github.com/ritten-org/Ritten/compare/v0.39.0...v0.39.1
 [0.39.0]: https://github.com/ritten-org/Ritten/compare/v0.38.0...v0.39.0
 [0.38.0]: https://github.com/ritten-org/Ritten/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/ritten-org/Ritten/compare/v0.36.0...v0.37.0

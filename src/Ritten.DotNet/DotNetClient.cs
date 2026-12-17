@@ -13,9 +13,6 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
     public Task<CommandResult> RunCommand(Func<Command, Command> configure, CancellationToken ct = default) =>
         commands.Run(configure(Command.Create("dotnet")), ct);
 
-    /// <summary>The name the coverage report is written under; the coverage step globs for it.</summary>
-    private const string CoverageFileName = "coverage.cobertura.xml";
-
     /// <summary>The file a repository shares build properties through, version included.</summary>
     private const string DirectoryBuildProps = "Directory.Build.props";
 
@@ -283,8 +280,7 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
 
         if (args.CollectCoverage)
         {
-            command = command.AndArguments(
-                "--coverage", "--coverage-output-format", "cobertura", "--coverage-output", CoverageFileName);
+            command = command.AndArguments("--coverage", "--coverage-output-format", "cobertura");
         }
 
         var result = await commands.Run(command, cancellationToken);
