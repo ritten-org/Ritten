@@ -223,6 +223,49 @@ public class DockerClientTests
     }
 
     [Fact]
+    public async Task ListPorts_ReadsEachAddressAndTheHostsPort()
+    {
+        _commands.Respond(c => c.Arguments.Contains("port"), new CommandResult(0, "127.0.0.1:32768\n172.17.0.1:32768\n[::1]:32769\n", ""));
+
+        var ports = await _docker.ListPorts("config-server", 8099, TestContext.Current.CancellationToken);
+
+        ports.ShouldBe([new PublishedPort("127.0.0.1", 32768), new PublishedPort("172.17.0.1", 32768), new PublishedPort("::1", 32769)]);
+        _commands.Executed.ShouldHaveSingleItem().Arguments.ShouldBe(["port", "config-server", "8099/tcp"]);
+    }
+
+    [Fact]
+    public async Task ListPorts_AnswersNoneForAPortNotPublished()
+    {
+        _commands.Respond(c => c.Arguments.Contains("port"), new CommandResult(1, "", "no public port '8099/tcp' published for config-server\n"));
+
+        (await _docker.ListPorts("config-server", 8099, TestContext.Current.CancellationToken)).ShouldNotBeNull().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task ListPorts_AnswersNullForNoSuchContainer()
+    {
+        _commands.Respond(c => c.Arguments.Contains("port"), new CommandResult(1, "", "Error response from daemon: No such container: config-server\n"));
+
+        (await _docker.ListPorts("config-server", 8099, TestContext.Current.CancellationToken)).ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task ListPorts_FailsWhenTheDaemonCannotAnswer()
+    {
+        _commands.Respond(c => c.Arguments.Contains("port"), new CommandResult(1, "", "Cannot connect to the Docker daemon.\n"));
+
+        await Should.ThrowAsync<CommandFailedException>(() => _docker.ListPorts("config-server", 8099, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task ListPorts_RefusesOutputItCannotRead()
+    {
+        _commands.Respond(c => c.Arguments.Contains("port"), new CommandResult(0, "8099/tcp -> nowhere\n", ""));
+
+        await Should.ThrowAsync<CommandFailedException>(() => _docker.ListPorts("config-server", 8099, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     public async Task ComposeConfig_ReturnsTheResolvedProject()
     {
         // As compose prints it: ports' published values are strings, a range among them, and keys the model doesn't

@@ -108,6 +108,16 @@ public interface IDocker : ICommandClient
     Task<ContainerState?> Inspect(string container, CancellationToken ct = default);
 
     /// <summary>
+    /// Where a container's port is published on its host: each address and the host's port there, as Docker assigned
+    /// it to a publish that named none.
+    /// </summary>
+    /// <param name="container">The container's name or id.</param>
+    /// <param name="port">The container's own TCP port: <c>8080</c>.</param>
+    /// <param name="ct">A token to monitor for cancellation requests.</param>
+    /// <returns>Where it is published, none when it is not, or <c>null</c> when there is no such container.</returns>
+    Task<IReadOnlyList<PublishedPort>?> ListPorts(string container, int port, CancellationToken ct = default);
+
+    /// <summary>
     /// Runs a command in a running container.
     /// </summary>
     /// <param name="exec">What to run, and where.</param>

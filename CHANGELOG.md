@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.39.0] - 2026-12-17
+
+### Added
+
+- **`IDocker.ListPorts` says where a container's port is published** on its host: each address and the host's port there (`PublishedPort`), as Docker assigned it to a publish that named none; none when the port is not published, `null` when there is no such container. A read, so a dry run runs it. Adding to `IDocker` breaks an implementation outside Ritten. (breaking)
+
 ## [0.38.0] - 2026-12-16
 
 ### Fixed
@@ -486,6 +492,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Initial release.
 
+[0.39.0]: https://github.com/ritten-org/Ritten/compare/v0.38.0...v0.39.0
 [0.38.0]: https://github.com/ritten-org/Ritten/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/ritten-org/Ritten/compare/v0.36.0...v0.37.0
 [0.36.0]: https://github.com/ritten-org/Ritten/compare/v0.35.0...v0.36.0

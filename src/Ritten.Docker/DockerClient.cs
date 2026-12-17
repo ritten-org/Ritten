@@ -195,6 +195,32 @@ internal sealed class DockerClient(ICommandRunner commands) : IDocker
         return new ContainerState(fields[0], running);
     }
 
+    public async Task<IReadOnlyList<PublishedPort>?> ListPorts(string container, int port, CancellationToken ct = default)
+    {
+        var result = await commands.Run(
+            Command.Create("docker").WithArguments("port", container, $"{port}/tcp").WithEffect(CommandEffect.None).QuietOutput(),
+            ct);
+
+        if (!result.IsSuccess)
+        {
+            return result.StandardError switch
+            {
+                var error when error.Contains("no public port", StringComparison.OrdinalIgnoreCase) => [],
+                var error when error.Contains("no such container", StringComparison.OrdinalIgnoreCase) => null,
+                _ => throw new CommandFailedException($"docker port {container} {port} failed: {Objection(result)}", result)
+            };
+        }
+
+        // One per line, address then port: 127.0.0.1:32768, [::1]:32768.
+        return [.. result.StandardOutput.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(line =>
+        {
+            var colon = line.LastIndexOf(':');
+            return colon > 0 && int.TryParse(line.AsSpan(colon + 1), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var published)
+                ? new PublishedPort(line[..colon].Trim('[', ']'), published)
+                : throw new CommandFailedException($"docker port returned '{line}' for {container}, not an address and a port.", result);
+        })];
+    }
+
     public async Task<CommandResult> Exec(ContainerExec exec, CancellationToken ct = default)
     {
         // -i only with something to read: without input, an exec that waits on its standard input would hang.
