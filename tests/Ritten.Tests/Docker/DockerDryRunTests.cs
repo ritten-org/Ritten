@@ -43,6 +43,7 @@ public class DockerDryRunTests
         await _docker.ComposeImages(Stack, ct: TestContext.Current.CancellationToken);
         await _docker.ComposeValidate(Stack, ct: TestContext.Current.CancellationToken);
         await _docker.Inspect("caddy", TestContext.Current.CancellationToken);
+        await _docker.ListPorts("caddy", 80, TestContext.Current.CancellationToken);
         await _docker.ComposeUp(Stack, ct: TestContext.Current.CancellationToken);
         await _docker.ComposeDown(Stack, TestContext.Current.CancellationToken);
         await _docker.ComposeStop(Stack, TestContext.Current.CancellationToken);
@@ -51,7 +52,7 @@ public class DockerDryRunTests
         await _docker.Run(new ContainerRun("alpine", ["true"]), TestContext.Current.CancellationToken);
 
         _commands.Executed.Select(command => command.Arguments[0] == "compose" ? command.Arguments[3] : command.Arguments[0])
-            .ShouldBe(["images", "config", "inspect"]);
+            .ShouldBe(["images", "config", "inspect", "port"]);
     }
 
     [Fact]
