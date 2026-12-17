@@ -133,10 +133,9 @@ public class DotNetClientRunTests
     }
 
     [Fact]
-    public async Task Test_CollectsCoverageUnderTheNameTheCoverageStepLooksFor()
+    public async Task Test_CollectsCoverageWithoutNamingTheReport()
     {
-        // The platform writes wherever it is told, and ReadCoverage globs for coverage.cobertura.xml, so
-        // the two have to agree on the name.
+        // A named report is one file for every test application in the run, written concurrently.
         var resultsDirectory = Substitute.For<IDirectory>();
         resultsDirectory.AbsolutePath.Returns("/repo/temp/test-results");
         resultsDirectory.GetFiles("*.trx").Returns([]);
@@ -148,7 +147,7 @@ public class DotNetClientRunTests
         _commands.Executed.ShouldHaveSingleItem().Arguments.ShouldBe(
         [
             "test", "--report-trx", "--results-directory", "/repo/temp/test-results",
-            "--coverage", "--coverage-output-format", "cobertura", "--coverage-output", "coverage.cobertura.xml"
+            "--coverage", "--coverage-output-format", "cobertura"
         ]);
     }
 
