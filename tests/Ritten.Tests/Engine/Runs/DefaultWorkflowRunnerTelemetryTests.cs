@@ -171,17 +171,17 @@ public class DefaultWorkflowRunnerTelemetryTests : IDisposable
 
         public ActivityTraceId TraceId { get; private set; }
 
-        public Task OnWorkflowStarted(WorkflowJob job, CancellationToken cancellationToken = default)
+        public Task OnWorkflowStarted(WorkflowJob job, CancellationToken ct = default)
         {
             TraceId = Activity.Current?.TraceId ?? default;
             return Note("job started");
         }
 
-        public Task OnStepStarted(Step step, CancellationToken cancellationToken = default) => Note("step started");
+        public Task OnStepStarted(Step step, CancellationToken ct = default) => Note("step started");
 
-        public Task OnStepCompleted(Step step, StepResult result, CancellationToken cancellationToken = default) => Note("step completed");
+        public Task OnStepCompleted(Step step, StepResult result, CancellationToken ct = default) => Note("step completed");
 
-        public Task OnWorkflowCompleted(WorkflowResult result, CancellationToken cancellationToken = default) => Note("job completed");
+        public Task OnWorkflowCompleted(WorkflowResult result, CancellationToken ct = default) => Note("job completed");
 
         private Task Note(string hook)
         {

@@ -25,16 +25,16 @@ public interface IActionsWorkflows
     /// Reads the given workflow file, failing rather than throwing when it isn't YAML.
     /// </summary>
     /// <param name="file">The file to read.</param>
-    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
-    Task<Result<ActionsWorkflow>> Read(IFile file, CancellationToken cancellationToken = default);
+    /// <param name="ct">A token to monitor for cancellation requests.</param>
+    Task<Result<ActionsWorkflow>> Read(IFile file, CancellationToken ct = default);
 
     /// <summary>
     /// Writes the workflow to the given file, replacing its contents.
     /// </summary>
     /// <param name="file">The file to write.</param>
     /// <param name="workflow">The workflow to write.</param>
-    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
-    Task Write(IFile file, ActionsWorkflow workflow, CancellationToken cancellationToken = default);
+    /// <param name="ct">A token to monitor for cancellation requests.</param>
+    Task Write(IFile file, ActionsWorkflow workflow, CancellationToken ct = default);
 
     /// <summary>
     /// Parses the given workflow document.

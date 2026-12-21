@@ -12,16 +12,16 @@ public interface IProjectFiles
     /// A file that isn't there reads as an empty document.
     /// </summary>
     /// <param name="file">The file to read.</param>
-    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
-    Task<Result<ProjectFile>> Read(IFile file, CancellationToken cancellationToken = default);
+    /// <param name="ct">A token to monitor for cancellation requests.</param>
+    Task<Result<ProjectFile>> Read(IFile file, CancellationToken ct = default);
 
     /// <summary>
     /// Writes the document to the given file, replacing its contents.
     /// </summary>
     /// <param name="file">The file to write.</param>
     /// <param name="document">The document to write.</param>
-    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
-    Task Write(IFile file, ProjectFile document, CancellationToken cancellationToken = default);
+    /// <param name="ct">A token to monitor for cancellation requests.</param>
+    Task Write(IFile file, ProjectFile document, CancellationToken ct = default);
 
     /// <summary>
     /// Parses the given project file.

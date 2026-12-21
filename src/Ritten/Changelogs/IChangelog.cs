@@ -10,22 +10,22 @@ public interface IChangelog
     /// <summary>
     /// Reads the changelog from the given file.
     /// </summary>
-    public Task<Changelog> Read(IFile file, CancellationToken cancellationToken = default);
+    public Task<Changelog> Read(IFile file, CancellationToken ct = default);
 
     /// <summary>
     /// Reads a single changelog entry from the given file.
     /// </summary>
-    public Task<ChangelogEntry> ReadEntry(IFile file, CancellationToken cancellationToken = default);
+    public Task<ChangelogEntry> ReadEntry(IFile file, CancellationToken ct = default);
 
     /// <summary>
     /// Writes the changelog to the given file, replacing its contents.
     /// </summary>
-    public Task Write(IFile file, Changelog changelog, CancellationToken cancellationToken = default);
+    public Task Write(IFile file, Changelog changelog, CancellationToken ct = default);
 
     /// <summary>
     /// Writes the changelog entry to the given file, replacing its contents.
     /// </summary>
-    public Task WriteEntry(IFile file, ChangelogEntry entry, CancellationToken cancellationToken = default);
+    public Task WriteEntry(IFile file, ChangelogEntry entry, CancellationToken ct = default);
 
     /// <summary>
     /// Parses the given changelog.

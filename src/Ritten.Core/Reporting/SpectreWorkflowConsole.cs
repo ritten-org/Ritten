@@ -15,7 +15,7 @@ internal sealed class SpectreWorkflowConsole(IAnsiConsole console, WorkflowLogLe
     private readonly Stopwatch _workflowTimer = new();
 
     /// <inheritdoc />
-    public Task OnWorkflowStarted(WorkflowJob job, CancellationToken cancellationToken)
+    public Task OnWorkflowStarted(WorkflowJob job, CancellationToken ct)
     {
         // Said out loud, because the whole point is that nothing durable happened.
         var dryRun = job.DryRun ? " [grey]·[/] [yellow]dry run[/]" : "";
@@ -26,7 +26,7 @@ internal sealed class SpectreWorkflowConsole(IAnsiConsole console, WorkflowLogLe
     }
 
     /// <inheritdoc />
-    public Task OnStepStarted(Step step, CancellationToken cancellationToken)
+    public Task OnStepStarted(Step step, CancellationToken ct)
     {
         _stepTimer.Restart();
         _inStep = true;
@@ -41,7 +41,7 @@ internal sealed class SpectreWorkflowConsole(IAnsiConsole console, WorkflowLogLe
     }
 
     /// <inheritdoc />
-    public Task OnStepCompleted(Step step, StepResult result, CancellationToken cancellationToken)
+    public Task OnStepCompleted(Step step, StepResult result, CancellationToken ct)
     {
         var elapsed = FormatDuration(_stepTimer.Elapsed);
         _inStep = false;
@@ -64,7 +64,7 @@ internal sealed class SpectreWorkflowConsole(IAnsiConsole console, WorkflowLogLe
     }
 
     /// <inheritdoc />
-    public Task OnWorkflowCompleted(WorkflowResult result, CancellationToken cancellationToken)
+    public Task OnWorkflowCompleted(WorkflowResult result, CancellationToken ct)
     {
         _workflowTimer.Stop();
         var passed = result.Steps.Count(s => !s.Result.IsFailure);

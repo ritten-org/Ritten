@@ -17,11 +17,11 @@ internal sealed class DryRunActionsWorkflows(IWorkflowLog log, IActionsWorkflows
     public IFile File(IDirectory repository, string name) => inner.File(repository, name);
 
     /// <inheritdoc />
-    public Task<Result<ActionsWorkflow>> Read(IFile file, CancellationToken cancellationToken = default) =>
-        inner.Read(file, cancellationToken);
+    public Task<Result<ActionsWorkflow>> Read(IFile file, CancellationToken ct = default) =>
+        inner.Read(file, ct);
 
     /// <inheritdoc />
-    public Task Write(IFile file, ActionsWorkflow workflow, CancellationToken cancellationToken = default)
+    public Task Write(IFile file, ActionsWorkflow workflow, CancellationToken ct = default)
     {
         log.Skipped($"Would write {file.Name}:");
         log.Verbose(inner.Render(workflow));

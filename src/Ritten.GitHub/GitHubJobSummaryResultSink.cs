@@ -13,13 +13,13 @@ internal class GitHubJobSummaryResultSink(
     IOptions<GitHubActionsOptions> options
 ) : IWorkflowResultSink
 {
-    public async Task Publish(WorkflowReport report, CancellationToken cancellationToken = default)
+    public async Task Publish(WorkflowReport report, CancellationToken ct = default)
     {
         if (options.Value.SummaryFile is not { } path)
         {
             return;
         }
 
-        await File.AppendAllTextAsync(path, renderer.Render(report), cancellationToken);
+        await File.AppendAllTextAsync(path, renderer.Render(report), ct);
     }
 }

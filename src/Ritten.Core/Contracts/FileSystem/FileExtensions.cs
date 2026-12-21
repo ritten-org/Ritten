@@ -10,8 +10,8 @@ public static class FileExtensions
         /// <summary>
         /// Reads the file's whole text, or null when there is no file.
         /// </summary>
-        /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
-        public async Task<string?> ReadAllTextIfExists(CancellationToken cancellationToken = default)
+        /// <param name="ct">A token to monitor for cancellation requests.</param>
+        public async Task<string?> ReadAllTextIfExists(CancellationToken ct = default)
         {
             if (!file.Exists)
             {
@@ -19,7 +19,7 @@ public static class FileExtensions
             }
 
             using var reader = new StreamReader(file.OpenRead());
-            return await reader.ReadToEndAsync(cancellationToken);
+            return await reader.ReadToEndAsync(ct);
         }
 
         /// <summary>
@@ -28,15 +28,15 @@ public static class FileExtensions
         /// <param name="text">The file's whole new text.</param>
         /// <param name="atomic">Whether to write beside the file and rename over it.</param>
         /// <param name="mode">The Unix permissions the file ends with.</param>
-        /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
-        public async Task WriteAllText(string text, bool atomic = true, UnixFileMode? mode = null, CancellationToken cancellationToken = default)
+        /// <param name="ct">A token to monitor for cancellation requests.</param>
+        public async Task WriteAllText(string text, bool atomic = true, UnixFileMode? mode = null, CancellationToken ct = default)
         {
             file.Directory.Create();
             var keep = mode ?? file.GetUnixFileMode();
 
             if (!atomic)
             {
-                await WriteTo(file, text, keep, cancellationToken);
+                await WriteTo(file, text, keep, ct);
                 return;
             }
 
@@ -45,7 +45,7 @@ public static class FileExtensions
             var staged = file.Directory.GetFile($".{file.Name}.{Guid.NewGuid():N}.tmp");
             try
             {
-                await WriteTo(staged, text, keep, cancellationToken);
+                await WriteTo(staged, text, keep, ct);
                 staged.MoveTo(file);
             }
             catch
@@ -56,7 +56,7 @@ public static class FileExtensions
         }
     }
 
-    private static async Task WriteTo(IFile target, string text, UnixFileMode? mode, CancellationToken cancellationToken)
+    private static async Task WriteTo(IFile target, string text, UnixFileMode? mode, CancellationToken ct)
     {
         await using var stream = target.OpenWrite();
         // Before any text is written, so a secret is never readable under the wrong mode even
@@ -67,6 +67,6 @@ public static class FileExtensions
         }
 
         await using var writer = new StreamWriter(stream);
-        await writer.WriteAsync(text.AsMemory(), cancellationToken);
+        await writer.WriteAsync(text.AsMemory(), ct);
     }
 }

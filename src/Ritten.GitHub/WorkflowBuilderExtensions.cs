@@ -38,6 +38,9 @@ public static class WorkflowBuilderExtensions
 
                 builder.Services.TryAddScoped<IGitHubReleaseService, GitHubReleaseService>();
                 builder.Decorators.Replace<IGitHubReleaseService, GitHubDryRunReleaseService>();
+
+                builder.Services.TryAddScoped<IGitHubPullRequestArtifacts, GitHubPullRequestArtifactClient>();
+                builder.Decorators.Decorate<IGitHubPullRequestArtifacts, GitHubDryRunPullRequestArtifacts>();
             }
 
             if (clientName is not null)

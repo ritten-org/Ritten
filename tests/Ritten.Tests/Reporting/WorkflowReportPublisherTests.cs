@@ -12,6 +12,9 @@ public class WorkflowReportPublisherTests
 
     private readonly IWorkflowResultSink _first = Substitute.For<IWorkflowResultSink>();
     private readonly IWorkflowResultSink _second = Substitute.For<IWorkflowResultSink>();
+    private readonly IPullRequestArtifactSink _artifactSink = Substitute.For<IPullRequestArtifactSink>();
+    private readonly IPullRequestArtifactSink _otherArtifactSink = Substitute.For<IPullRequestArtifactSink>();
+    private readonly PullRequestArtifactStore _artifacts = new();
 
     [Fact]
     public async Task OnWorkflowStarted_AnnouncesTheRunToEverySink()
@@ -70,8 +73,76 @@ public class WorkflowReportPublisherTests
         await _first.Received().Publish(Arg.Is<WorkflowReport>(r => r.Title == "Test · caddy/infrastructure"), TestContext.Current.CancellationToken);
     }
 
+    [Fact]
+    public async Task PublishesTheArtifactsOnlyOnceTheReportsSinksHaveHadTheReport()
+    {
+        // A report sink may add the report to the artifacts; the order is the publisher's, not the registrations'.
+        _second.Publish(Arg.Any<WorkflowReport>(), Arg.Any<CancellationToken>())
+            .Returns(_ =>
+            {
+                _artifacts.Add(new PullRequestArtifact(PullRequestArtifactName.From("Report"), "the report"));
+                return Task.CompletedTask;
+            });
+
+        await Publisher().OnWorkflowCompleted(new WorkflowResult(ExitCode.Success, []), TestContext.Current.CancellationToken);
+
+        await _artifactSink.Received().Publish(
+            Arg.Is<IReadOnlyList<PullRequestArtifact>>(a => a.Single().Content == "the report"), TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task StillPublishesTheStepsArtifactsForAJobThatDoesNotReport()
+    {
+        _artifacts.Add(new PullRequestArtifact(PullRequestArtifactName.From("Tests"), "All passed."));
+
+        await Publisher(reports: false).OnWorkflowCompleted(new WorkflowResult(ExitCode.Success, []), TestContext.Current.CancellationToken);
+
+        await _first.DidNotReceive().Publish(Arg.Any<WorkflowReport>(), Arg.Any<CancellationToken>());
+        await _artifactSink.Received().Publish(Arg.Any<IReadOnlyList<PullRequestArtifact>>(), TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task HandsEveryArtifactSinkWhatTheRunHolds()
+    {
+        _artifacts.Add(new PullRequestArtifact(PullRequestArtifactName.From("Tests"), "All passed."));
+
+        await Publisher().OnWorkflowCompleted(new WorkflowResult(ExitCode.Success, []), TestContext.Current.CancellationToken);
+
+        await _artifactSink.Received().Publish(
+            Arg.Is<IReadOnlyList<PullRequestArtifact>>(a => a.Single().Name.Value == "Tests"), TestContext.Current.CancellationToken);
+        await _otherArtifactSink.Received().Publish(Arg.Any<IReadOnlyList<PullRequestArtifact>>(), TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task BothersNoArtifactSinkWhenTheRunProducedNothing()
+    {
+        await Publisher().OnWorkflowCompleted(new WorkflowResult(ExitCode.Success, []), TestContext.Current.CancellationToken);
+
+        await _artifactSink.DidNotReceiveWithAnyArgs().Publish(default!, TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task AFailingArtifactSinkNeverBreaksTheOthers()
+    {
+        _artifacts.Add(new PullRequestArtifact(PullRequestArtifactName.From("Tests"), "All passed."));
+        _artifactSink.Publish(default!, TestContext.Current.CancellationToken)
+            .ReturnsForAnyArgs<Task>(_ => throw new InvalidOperationException("boom"));
+
+        await Publisher().OnWorkflowCompleted(new WorkflowResult(ExitCode.Success, []), TestContext.Current.CancellationToken);
+
+        await _otherArtifactSink.Received().Publish(Arg.Any<IReadOnlyList<PullRequestArtifact>>(), TestContext.Current.CancellationToken);
+    }
+
     private WorkflowReportPublisher Publisher(IWorkflowReport? report = null, bool reports = true, WorkflowJob? job = null) =>
-        new(new TestJob(reports: reports), job ?? Job, Substitute.For<IWorkflowLog>(), new RunContext { Title = "Test" }, report ?? new WorkflowReportBuilder(), [_first, _second]);
+        new(
+            new TestJob(reports: reports),
+            job ?? Job,
+            Substitute.For<IWorkflowLog>(),
+            new RunContext { Title = "Test" },
+            report ?? new WorkflowReportBuilder(),
+            _artifacts,
+            [_first, _second],
+            [_artifactSink, _otherArtifactSink]);
 
     [Fact]
     public async Task PublishesNothingForAJobThatDoesNotReport()

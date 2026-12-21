@@ -20,11 +20,11 @@ internal sealed class RecordingConsole : IWorkflowConsole
 
     public void Log(WorkflowLogLevel level, string? message, Exception? exception = null) => Entries.Add((level, message));
 
-    public Task OnWorkflowStarted(WorkflowJob job, CancellationToken cancellationToken = default) => Task.CompletedTask;
+    public Task OnWorkflowStarted(WorkflowJob job, CancellationToken ct = default) => Task.CompletedTask;
 
-    public Task OnStepStarted(Step step, CancellationToken cancellationToken = default) => Task.CompletedTask;
+    public Task OnStepStarted(Step step, CancellationToken ct = default) => Task.CompletedTask;
 
-    public Task OnStepCompleted(Step step, StepResult result, CancellationToken cancellationToken = default) => Task.CompletedTask;
+    public Task OnStepCompleted(Step step, StepResult result, CancellationToken ct = default) => Task.CompletedTask;
 
-    public Task OnWorkflowCompleted(WorkflowResult result, CancellationToken cancellationToken = default) => Task.CompletedTask;
+    public Task OnWorkflowCompleted(WorkflowResult result, CancellationToken ct = default) => Task.CompletedTask;
 }

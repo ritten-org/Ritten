@@ -9,11 +9,11 @@ namespace Ritten.Engine;
 internal sealed class DryRunProjectFiles(IWorkflowLog log, IProjectFiles inner) : IProjectFiles
 {
     /// <inheritdoc />
-    public Task<Result<ProjectFile>> Read(IFile file, CancellationToken cancellationToken = default) =>
-        inner.Read(file, cancellationToken);
+    public Task<Result<ProjectFile>> Read(IFile file, CancellationToken ct = default) =>
+        inner.Read(file, ct);
 
     /// <inheritdoc />
-    public Task Write(IFile file, ProjectFile document, CancellationToken cancellationToken = default)
+    public Task Write(IFile file, ProjectFile document, CancellationToken ct = default)
     {
         log.Skipped($"Would write {file.Name}:");
         log.Verbose(inner.Render(document));

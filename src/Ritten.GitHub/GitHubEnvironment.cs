@@ -61,6 +61,11 @@ internal static class GitHubEnvironment
     public const string RunId = "GITHUB_RUN_ID";
 
     /// <summary>
+    /// The file holding the payload of the event that triggered the run.
+    /// </summary>
+    public const string EventPath = "GITHUB_EVENT_PATH";
+
+    /// <summary>
     /// Set to <c>1</c> when step debug logging is on.
     /// </summary>
     public const string RunnerDebug = "RUNNER_DEBUG";
@@ -69,4 +74,9 @@ internal static class GitHubEnvironment
     /// Whether the given environment asked for debug logging, as "Re-run with debug logging" does.
     /// </summary>
     internal static bool IsDebug(Func<string, string?> envVar) => envVar(RunnerDebug) == "1";
+
+    /// <summary>
+    /// Reads a file the runner wrote, or null when it isn't there.
+    /// </summary>
+    internal static string? ReadFile(string path) => File.Exists(path) ? File.ReadAllText(path) : null;
 }

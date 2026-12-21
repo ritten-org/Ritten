@@ -11,13 +11,13 @@ public interface IWorkflowResultSink
     /// Announces that the run is underway.
     /// </summary>
     /// <param name="job">The job the run is executing.</param>
-    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
-    Task Started(WorkflowJob job, CancellationToken cancellationToken = default) => Task.CompletedTask;
+    /// <param name="ct">A token to monitor for cancellation requests.</param>
+    Task Started(WorkflowJob job, CancellationToken ct = default) => Task.CompletedTask;
 
     /// <summary>
     /// Publishes the finished run's report.
     /// </summary>
     /// <param name="report">The report to publish.</param>
-    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
-    Task Publish(WorkflowReport report, CancellationToken cancellationToken = default);
+    /// <param name="ct">A token to monitor for cancellation requests.</param>
+    Task Publish(WorkflowReport report, CancellationToken ct = default);
 }

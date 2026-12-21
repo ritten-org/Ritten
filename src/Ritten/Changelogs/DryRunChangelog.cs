@@ -10,22 +10,22 @@ namespace Ritten.Changelogs;
 internal class DryRunChangelog(IWorkflowLog log, IChangelog inner) : IChangelog
 {
     /// <inheritdoc />
-    public Task<Changelog> Read(IFile file, CancellationToken cancellationToken = default) =>
-        inner.Read(file, cancellationToken);
+    public Task<Changelog> Read(IFile file, CancellationToken ct = default) =>
+        inner.Read(file, ct);
 
     /// <inheritdoc />
-    public Task<ChangelogEntry> ReadEntry(IFile file, CancellationToken cancellationToken = default) =>
-        inner.ReadEntry(file, cancellationToken);
+    public Task<ChangelogEntry> ReadEntry(IFile file, CancellationToken ct = default) =>
+        inner.ReadEntry(file, ct);
 
     /// <inheritdoc />
-    public Task Write(IFile file, Changelog changelog, CancellationToken cancellationToken = default)
+    public Task Write(IFile file, Changelog changelog, CancellationToken ct = default)
     {
         log.Skipped($"Would write {file.Name}.");
         return Task.CompletedTask;
     }
 
     /// <inheritdoc />
-    public Task WriteEntry(IFile file, ChangelogEntry entry, CancellationToken cancellationToken = default)
+    public Task WriteEntry(IFile file, ChangelogEntry entry, CancellationToken ct = default)
     {
         log.Skipped($"Would write {file.Name}.");
         return Task.CompletedTask;

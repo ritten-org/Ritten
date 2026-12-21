@@ -16,12 +16,12 @@ internal class FileResultSink(IWorkflowLog log, MarkdownReportRenderer renderer,
     internal const string FileName = "report.md";
 
     /// <inheritdoc />
-    public async Task Publish(WorkflowReport report, CancellationToken cancellationToken = default)
+    public async Task Publish(WorkflowReport report, CancellationToken ct = default)
     {
         fileSystem.Artifacts.Create();
         var file = fileSystem.Artifacts.GetFile(FileName);
 
-        await file.WriteAllText(renderer.Render(report), cancellationToken: cancellationToken);
+        await file.WriteAllText(renderer.Render(report), ct: ct);
 
         log.Detail($"Wrote the report to {fileSystem.Artifacts.Name}/{FileName}.");
     }
