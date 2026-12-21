@@ -16,17 +16,17 @@ internal class GitHubCommentResultSink(
     IGitHubCommentService comments
 ) : IWorkflowResultSink
 {
-    public Task Started(WorkflowJob job, CancellationToken cancellationToken = default)
+    public Task Started(WorkflowJob job, CancellationToken ct = default)
     {
         if (!options.Value.IsPullRequest)
         {
             return Task.CompletedTask;
         }
 
-        return comments.CreateOrUpdate(ReportKey.Of(context, job), WithRunLogs($"## ⏳ {context.TitleOf(job)}\n\n{job.Name} job in progress…"), cancellationToken);
+        return comments.CreateOrUpdate(ReportKey.Of(context, job), WithRunLogs($"## ⏳ {context.TitleOf(job)}\n\n{job.Name} job in progress…"), ct);
     }
 
-    public Task Publish(WorkflowReport report, CancellationToken cancellationToken = default)
+    public Task Publish(WorkflowReport report, CancellationToken ct = default)
     {
         if (!options.Value.IsPullRequest)
         {
@@ -35,10 +35,10 @@ internal class GitHubCommentResultSink(
 
         if (report.IsSilent)
         {
-            return comments.Delete(ReportKey.Of(context, current), cancellationToken);
+            return comments.Delete(ReportKey.Of(context, current), ct);
         }
 
-        return comments.CreateOrUpdate(ReportKey.Of(context, current), WithRunLogs(renderer.Render(report)), cancellationToken);
+        return comments.CreateOrUpdate(ReportKey.Of(context, current), WithRunLogs(renderer.Render(report)), ct);
     }
 
     /// <summary>

@@ -15,60 +15,60 @@ internal class DryRunDotNet(IWorkflowLog log, IDotNet inner) : IDotNet
         inner.RunCommand(configure, ct);
 
     /// <inheritdoc />
-    public Task<Result<Project>> ReadProject(IFile file, CancellationToken cancellationToken = default) =>
-        inner.ReadProject(file, cancellationToken);
+    public Task<Result<Project>> ReadProject(IFile file, CancellationToken ct = default) =>
+        inner.ReadProject(file, ct);
 
     /// <inheritdoc />
-    public Task<RestoreResult> Restore(RestoreArgs args, CancellationToken cancellationToken = default) =>
-        inner.Restore(args, cancellationToken);
+    public Task<RestoreResult> Restore(RestoreArgs args, CancellationToken ct = default) =>
+        inner.Restore(args, ct);
 
     /// <inheritdoc />
-    public Task<BuildResult> Build(BuildArgs args, CancellationToken cancellationToken = default) =>
-        inner.Build(args, cancellationToken);
+    public Task<BuildResult> Build(BuildArgs args, CancellationToken ct = default) =>
+        inner.Build(args, ct);
 
     /// <inheritdoc />
-    public Task<PackResult> Pack(PackArgs args, CancellationToken cancellationToken = default) =>
-        inner.Pack(args, cancellationToken);
+    public Task<PackResult> Pack(PackArgs args, CancellationToken ct = default) =>
+        inner.Pack(args, ct);
 
     /// <inheritdoc />
-    public Task<TestResult> Test(TestArgs args, CancellationToken cancellationToken = default) =>
-        inner.Test(args, cancellationToken);
+    public Task<TestResult> Test(TestArgs args, CancellationToken ct = default) =>
+        inner.Test(args, ct);
 
     /// <inheritdoc />
-    public Task<FormatResult> Format(FormatArgs args, CancellationToken cancellationToken = default) =>
+    public Task<FormatResult> Format(FormatArgs args, CancellationToken ct = default) =>
         // Verifying changes nothing, so it passes through; formatting becomes verifying, which
         // names the same files without rewriting one. The step narrates which run it got.
-        inner.Format(args with { VerifyNoChanges = true }, cancellationToken);
+        inner.Format(args with { VerifyNoChanges = true }, ct);
 
     /// <inheritdoc />
-    public Task<Result<IReadOnlyList<string>>> SetVersion(SetVersionArgs args, CancellationToken cancellationToken = default)
+    public Task<Result<IReadOnlyList<string>>> SetVersion(SetVersionArgs args, CancellationToken ct = default)
     {
         log.Skipped($"Would set the version to {args.Version}.");
         return Task.FromResult(Result.Success<IReadOnlyList<string>>([]));
     }
 
     /// <inheritdoc />
-    public Task<TestRun> ReadTestResults(IFile file, CancellationToken cancellationToken = default) =>
-        inner.ReadTestResults(file, cancellationToken);
+    public Task<TestRun> ReadTestResults(IFile file, CancellationToken ct = default) =>
+        inner.ReadTestResults(file, ct);
 
     /// <inheritdoc />
     public IReadOnlyList<DotNetDiagnostic> ParseDiagnostics(string buildOutput) =>
         inner.ParseDiagnostics(buildOutput);
 
     /// <inheritdoc />
-    public Task<NuGetVersion?> InstalledToolVersion(string packageId, ToolScope scope, CancellationToken cancellationToken = default) =>
-        inner.InstalledToolVersion(packageId, scope, cancellationToken);
+    public Task<NuGetVersion?> InstalledToolVersion(string packageId, ToolScope scope, CancellationToken ct = default) =>
+        inner.InstalledToolVersion(packageId, scope, ct);
 
     /// <inheritdoc />
-    public Task ToolInstall(ToolInstallArgs args, CancellationToken cancellationToken = default) =>
-        inner.ToolInstall(args, cancellationToken);
+    public Task ToolInstall(ToolInstallArgs args, CancellationToken ct = default) =>
+        inner.ToolInstall(args, ct);
 
-    public Task ToolUpdate(ToolInstallArgs args, CancellationToken cancellationToken = default) =>
-        inner.ToolUpdate(args, cancellationToken);
+    public Task ToolUpdate(ToolInstallArgs args, CancellationToken ct = default) =>
+        inner.ToolUpdate(args, ct);
 
-    public Task ToolUninstall(string packageId, ToolScope scope, CancellationToken cancellationToken = default) =>
-        inner.ToolUninstall(packageId, scope, cancellationToken);
+    public Task ToolUninstall(string packageId, ToolScope scope, CancellationToken ct = default) =>
+        inner.ToolUninstall(packageId, scope, ct);
 
-    public Task CreateToolManifest(IDirectory directory, CancellationToken cancellationToken = default) =>
-        inner.CreateToolManifest(directory, cancellationToken);
+    public Task CreateToolManifest(IDirectory directory, CancellationToken ct = default) =>
+        inner.CreateToolManifest(directory, ct);
 }

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Ritten.Contracts;
 using Ritten.Engine;
 using Ritten.Reporting.Sinks;
 
@@ -13,8 +14,7 @@ public static class WorkflowBuilderExtensions
     extension(IWorkflowBuilder builder)
     {
         /// <summary>
-        /// Adds <see cref="IWorkflowReport"/> to the service collection and registers the
-        /// <see cref="WorkflowReportPublisher"/> that publishes it when the workflow finishes.
+        /// Registers <see cref="IWorkflowReport"/> and <see cref="IPullRequestArtifacts"/>.
         /// </summary>
         public IWorkflowBuilder AddBuildReporting()
         {
@@ -28,6 +28,11 @@ public static class WorkflowBuilderExtensions
             builder.Services.AddSingleton<MarkdownReportRenderer>();
             builder.Services.AddScoped<IWorkflowProgress, WorkflowReportPublisher>();
             builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<IWorkflowResultSink, FileResultSink>());
+
+            builder.Services.AddOptions<PullRequestArtifactOptions>();
+            builder.Services.AddScoped<IPullRequestArtifacts, PullRequestArtifactStore>();
+            builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<IWorkflowResultSink, PullRequestArtifactWorkflowResultSink>());
+            builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<IPullRequestArtifactSink, FilePullRequestArtifactSink>());
             return builder;
         }
     }

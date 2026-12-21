@@ -18,7 +18,7 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
 
     private static readonly JsonSerializerOptions FormatReportJson = new() { PropertyNameCaseInsensitive = true };
 
-    public async Task<Result<Project>> ReadProject(IFile file, CancellationToken cancellationToken = default)
+    public async Task<Result<Project>> ReadProject(IFile file, CancellationToken ct = default)
     {
         // MSBuild evaluates the project for real, so properties inherited from
         // Directory.Build.props, conditions, and SDK defaults are all resolved.
@@ -35,7 +35,7 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
             )
             .WithEffect(CommandEffect.None)
             .ThrowOnError();
-        var result = await commands.Run(command, cancellationToken);
+        var result = await commands.Run(command, ct);
 
         var properties = JsonDocument.Parse(result.StandardOutput).RootElement.GetProperty("Properties");
         var packageId = properties.GetProperty("PackageId").GetString();
@@ -84,12 +84,12 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
         };
     }
 
-    public async Task<NuGetVersion?> InstalledToolVersion(string packageId, ToolScope scope, CancellationToken cancellationToken = default)
+    public async Task<NuGetVersion?> InstalledToolVersion(string packageId, ToolScope scope, CancellationToken ct = default)
     {
         // A probe whose output the caller consumes, not part of the step's story. A directory no
         // manifest governs is a question, not a failure: the answer is that nothing carries it.
         var command = Tool(scope).WithArguments(["tool", "list", .. scope.Flags]).WithEffect(CommandEffect.None).QuietOutput();
-        var result = await commands.Run(command, cancellationToken);
+        var result = await commands.Run(command, ct);
         if (!result.IsSuccess)
         {
             return null;
@@ -108,20 +108,20 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
         return null;
     }
 
-    public Task ToolInstall(ToolInstallArgs args, CancellationToken cancellationToken = default) =>
-        RunTool("install", args, cancellationToken);
+    public Task ToolInstall(ToolInstallArgs args, CancellationToken ct = default) =>
+        RunTool("install", args, ct);
 
-    public Task ToolUpdate(ToolInstallArgs args, CancellationToken cancellationToken = default) =>
-        RunTool("update", args, cancellationToken);
+    public Task ToolUpdate(ToolInstallArgs args, CancellationToken ct = default) =>
+        RunTool("update", args, ct);
 
-    public async Task ToolUninstall(string packageId, ToolScope scope, CancellationToken cancellationToken = default)
+    public async Task ToolUninstall(string packageId, ToolScope scope, CancellationToken ct = default)
     {
         var command = Tool(scope).WithArguments(["tool", "uninstall", packageId, .. scope.Flags])
             .Describe($"uninstall {packageId} {Where(scope)}").ThrowOnError();
-        await commands.Run(command, cancellationToken);
+        await commands.Run(command, ct);
     }
 
-    public async Task CreateToolManifest(IDirectory directory, CancellationToken cancellationToken = default)
+    public async Task CreateToolManifest(IDirectory directory, CancellationToken ct = default)
     {
         // The SDK reads a manifest from either the directory itself or its .config, and the
         // template's own default has moved between versions. Naming the conventional one keeps
@@ -132,7 +132,7 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
             .Describe($"create a tool manifest in {directory.Name}")
             .QuietOutput()
             .ThrowOnError();
-        await commands.Run(command, cancellationToken);
+        await commands.Run(command, ct);
     }
 
     /// <summary>
@@ -183,7 +183,7 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
     private static string? Property(JsonElement properties, string name) =>
         properties.TryGetProperty(name, out var value) && value.GetString() is { Length: > 0 } text ? text : null;
 
-    public async Task<RestoreResult> Restore(RestoreArgs args, CancellationToken cancellationToken = default)
+    public async Task<RestoreResult> Restore(RestoreArgs args, CancellationToken ct = default)
     {
         var command = Command.Create("dotnet").WithArguments("restore").WithEffect(CommandEffect.None);
         if (args.Project is not null)
@@ -191,7 +191,7 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
             command = command.AndArguments(args.Project);
         }
 
-        var result = await commands.Run(command, cancellationToken);
+        var result = await commands.Run(command, ct);
         return new RestoreResult
         {
             Succeeded = result.IsSuccess,
@@ -200,7 +200,7 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
         };
     }
 
-    public async Task<PackResult> Pack(PackArgs args, CancellationToken cancellationToken = default)
+    public async Task<PackResult> Pack(PackArgs args, CancellationToken ct = default)
     {
         args.Output.Create();
 
@@ -221,12 +221,12 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
         }
 
         command = command.AndArguments("--output", args.Output.AbsolutePath);
-        await commands.Run(command.ThrowOnError(), cancellationToken);
+        await commands.Run(command.ThrowOnError(), ct);
 
         return new PackResult { Packages = [.. args.Output.GetFiles("*.nupkg")] };
     }
 
-    public async Task<BuildResult> Build(BuildArgs args, CancellationToken cancellationToken = default)
+    public async Task<BuildResult> Build(BuildArgs args, CancellationToken ct = default)
     {
         var command = Command.Create("dotnet").WithArguments("build").WithEffect(CommandEffect.None);
         if (args.Project is not null)
@@ -244,7 +244,7 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
             command = command.AndArguments("--configuration", args.Configuration);
         }
 
-        var result = await commands.Run(command, cancellationToken);
+        var result = await commands.Run(command, ct);
         return new BuildResult
         {
             Succeeded = result.IsSuccess,
@@ -252,7 +252,7 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
         };
     }
 
-    public async Task<TestResult> Test(TestArgs args, CancellationToken cancellationToken = default)
+    public async Task<TestResult> Test(TestArgs args, CancellationToken ct = default)
     {
         args.ResultsDirectory.Create();
 
@@ -275,7 +275,7 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
 
         // Microsoft.Testing.Platform options, not VSTest ones: the .NET 10 SDK refuses to run an MTP test
         // application through the VSTest target, so `--logger trx` and `--collect` are no longer the spellings.
-        // Both reports need their extension package referenced by the test project to be recognised.
+        // Both reports need their extension package referenced by the test project to be recognized.
         command = command.AndArguments("--report-trx", "--results-directory", args.ResultsDirectory.AbsolutePath);
 
         if (args.CollectCoverage)
@@ -283,12 +283,12 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
             command = command.AndArguments("--coverage", "--coverage-output-format", "cobertura");
         }
 
-        var result = await commands.Run(command, cancellationToken);
+        var result = await commands.Run(command, ct);
 
         var runs = new List<TestRun>();
         foreach (var trxFile in args.ResultsDirectory.GetFiles("*.trx"))
         {
-            runs.Add(await ReadTestResults(trxFile, cancellationToken));
+            runs.Add(await ReadTestResults(trxFile, ct));
         }
 
         return new TestResult
@@ -298,11 +298,11 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
             Passed = runs.Sum(r => r.Passed),
             Failed = runs.Sum(r => r.Failed),
             Skipped = runs.Sum(r => r.Skipped),
-            Failures = runs.SelectMany(r => r.Failures).ToList()
+            Failures = [.. runs.SelectMany(r => r.Failures)]
         };
     }
 
-    public async Task<FormatResult> Format(FormatArgs args, CancellationToken cancellationToken = default)
+    public async Task<FormatResult> Format(FormatArgs args, CancellationToken ct = default)
     {
         // The report is this client's working space, not the caller's concern: created here,
         // read here, and removed here, so a run leaves nothing behind.
@@ -322,12 +322,12 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
                 command = command.AndArguments("--no-restore");
             }
 
-            var result = await commands.Run(command, cancellationToken);
+            var result = await commands.Run(command, ct);
 
             return new FormatResult
             {
                 Succeeded = result.IsSuccess,
-                UnformattedFiles = await ReadUnformattedFiles(reportDirectory.GetFile("format-report.json"), cancellationToken)
+                UnformattedFiles = await ReadUnformattedFiles(reportDirectory.GetFile("format-report.json"), ct)
             };
         }
         finally
@@ -336,7 +336,7 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
         }
     }
 
-    public async Task<Result<IReadOnlyList<string>>> SetVersion(SetVersionArgs args, CancellationToken cancellationToken = default)
+    public async Task<Result<IReadOnlyList<string>>> SetVersion(SetVersionArgs args, CancellationToken ct = default)
     {
         var current = args.Current.ToString();
         List<string> written = [];
@@ -351,7 +351,7 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
             string text;
             using (var reader = new StreamReader(file.OpenRead()))
             {
-                text = await reader.ReadToEndAsync(cancellationToken);
+                text = await reader.ReadToEndAsync(ct);
             }
 
             // Rewriting the element's text rather than the document: round-tripping XML would
@@ -362,7 +362,7 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
                 continue;
             }
 
-            await WriteText(file, text.Replace(declaration, $"<Version>{args.Version}</Version>", StringComparison.Ordinal), cancellationToken);
+            await WriteText(file, text.Replace(declaration, $"<Version>{args.Version}</Version>", StringComparison.Ordinal), ct);
             written.Add(candidate);
         }
 
@@ -376,10 +376,10 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
         return written;
     }
 
-    public async Task<TestRun> ReadTestResults(IFile file, CancellationToken cancellationToken = default)
+    public async Task<TestRun> ReadTestResults(IFile file, CancellationToken ct = default)
     {
         await using var stream = file.OpenRead();
-        return await TrxParser.Parse(stream, cancellationToken);
+        return await TrxParser.Parse(stream, ct);
     }
 
     /// <summary>
@@ -409,13 +409,13 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
         return string.IsNullOrEmpty(directory) ? [] : [.. Directories(directory), directory];
     }
 
-    private static Task WriteText(IFile file, string text, CancellationToken cancellationToken) =>
-        file.WriteAllText(text, cancellationToken: cancellationToken);
+    private static Task WriteText(IFile file, string text, CancellationToken ct) =>
+        file.WriteAllText(text, ct: ct);
 
     public IReadOnlyList<DotNetDiagnostic> ParseDiagnostics(string buildOutput) =>
         DotNetOutputParser.ParseDiagnostics(buildOutput);
 
-    private async Task<IReadOnlyList<string>> ReadUnformattedFiles(IFile reportFile, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<string>> ReadUnformattedFiles(IFile reportFile, CancellationToken ct)
     {
         if (!reportFile.Exists)
         {
@@ -423,7 +423,7 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
         }
 
         await using var stream = reportFile.OpenRead();
-        var documents = await JsonSerializer.DeserializeAsync<List<FormatReportDocument>>(stream, FormatReportJson, cancellationToken) ?? [];
+        var documents = await JsonSerializer.DeserializeAsync<List<FormatReportDocument>>(stream, FormatReportJson, ct) ?? [];
         return documents
             .Where(d => d.FilePath != null)
             .Select(d => Path.GetRelativePath(fileSystem.ProjectRoot.AbsolutePath, d.FilePath!))

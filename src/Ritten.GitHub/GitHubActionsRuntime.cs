@@ -34,6 +34,7 @@ public sealed class GitHubActionsRuntime : Runtime
         GitHubEnvironment.ServerUrl,
         GitHubEnvironment.Repository,
         GitHubEnvironment.RunId,
+        GitHubEnvironment.EventPath,
         GitHubEnvironment.RunnerDebug
     ];
 
@@ -48,10 +49,10 @@ public sealed class GitHubActionsRuntime : Runtime
         builder.AddGitHubClient();
 
         builder.Services.AddOptions<GitHubActionsOptions>()
-            .Configure(options => GitHubActionsOptions.ConfigureFromEnvironment(options, environment));
+            .Configure(options => GitHubActionsOptions.ConfigureFromEnvironment(options, environment, GitHubEnvironment.ReadFile));
 
         var actions = new GitHubActionsOptions();
-        GitHubActionsOptions.ConfigureFromEnvironment(actions, environment);
+        GitHubActionsOptions.ConfigureFromEnvironment(actions, environment, GitHubEnvironment.ReadFile);
 
         if (environment(GitHubEnvironment.Workflow) is { } workflow)
         {
@@ -75,5 +76,6 @@ public sealed class GitHubActionsRuntime : Runtime
         builder.Services.AddScoped<IPublishedReports>(provider => provider.GetRequiredService<IGitHubCommentService>());
         builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<IWorkflowResultSink, GitHubJobSummaryResultSink>());
         builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<IWorkflowResultSink, GitHubCommentResultSink>());
+        builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<IPullRequestArtifactSink, GitHubPullRequestArtifactSink>());
     }
 }

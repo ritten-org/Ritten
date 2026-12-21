@@ -24,13 +24,13 @@ internal sealed class TracerProviderLifetime : IWorkflowProgress, IDisposable
         }
     }
 
-    public Task OnWorkflowStarted(WorkflowJob job, CancellationToken cancellationToken = default) => Task.CompletedTask;
+    public Task OnWorkflowStarted(WorkflowJob job, CancellationToken ct = default) => Task.CompletedTask;
 
-    public Task OnStepStarted(Step step, CancellationToken cancellationToken = default) => Task.CompletedTask;
+    public Task OnStepStarted(Step step, CancellationToken ct = default) => Task.CompletedTask;
 
-    public Task OnStepCompleted(Step step, StepResult result, CancellationToken cancellationToken = default) => Task.CompletedTask;
+    public Task OnStepCompleted(Step step, StepResult result, CancellationToken ct = default) => Task.CompletedTask;
 
-    public Task OnWorkflowCompleted(WorkflowResult result, CancellationToken cancellationToken = default) => Task.CompletedTask;
+    public Task OnWorkflowCompleted(WorkflowResult result, CancellationToken ct = default) => Task.CompletedTask;
 
     public void Dispose() => _provider?.ForceFlush((int)FlushTimeout.TotalMilliseconds);
 }

@@ -18,7 +18,7 @@ internal sealed class ProjectFileClient : IProjectFiles
     };
 
     /// <inheritdoc />
-    public async Task<Result<ProjectFile>> Read(IFile file, CancellationToken cancellationToken = default)
+    public async Task<Result<ProjectFile>> Read(IFile file, CancellationToken ct = default)
     {
         if (!file.Exists)
         {
@@ -26,16 +26,16 @@ internal sealed class ProjectFileClient : IProjectFiles
         }
 
         using var reader = new StreamReader(file.OpenRead());
-        var document = Parse(await reader.ReadToEndAsync(cancellationToken));
+        var document = Parse(await reader.ReadToEndAsync(ct));
         return document.IsError
             ? new Result<ProjectFile>([Result.Error($"Could not read '{file.Name}': {document.Errors.First().Message}")])
             : document;
     }
 
     /// <inheritdoc />
-    public async Task Write(IFile file, ProjectFile document, CancellationToken cancellationToken = default)
+    public async Task Write(IFile file, ProjectFile document, CancellationToken ct = default)
     {
-        await file.WriteAllText(Render(document), cancellationToken: cancellationToken);
+        await file.WriteAllText(Render(document), ct: ct);
     }
 
     /// <inheritdoc />

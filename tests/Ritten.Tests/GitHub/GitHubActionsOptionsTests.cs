@@ -24,6 +24,37 @@ public class GitHubActionsOptionsTests
         options.BaseRef.ShouldBe("main");
         options.SummaryFile.ShouldBe("/tmp/summary.md");
         options.RunUrl.ShouldBe("https://github.com/example/repo/actions/runs/987654");
+        options.Repository.ShouldBe(new RepositoryPath("example", "repo"));
+    }
+
+    [Fact]
+    public void ConfigureFromEnvironment_ReadsTheHeadCommitFromTheEvent_NotTheMergeCommitTheRunBuilt()
+    {
+        // GITHUB_SHA on a pull request run is a merge commit nobody reviewing the pull request
+        // sees; the head is what the run's evidence is about.
+        var options = new GitHubActionsOptions();
+        GitHubActionsOptions.ConfigureFromEnvironment(
+            options,
+            new Dictionary<string, string> { ["GITHUB_EVENT_PATH"] = "/event.json", ["GITHUB_SHA"] = "merge" }.GetValueOrDefault,
+            path => path == "/event.json" ? """{ "pull_request": { "head": { "sha": "0123abcd" } } }""" : null);
+
+        options.HeadCommit.ShouldBe("0123abcd");
+    }
+
+    [Theory]
+    [InlineData("""{ "ref": "refs/heads/main" }""")]
+    [InlineData("""{ "pull_request": { "head": null } }""")]
+    [InlineData("not json")]
+    [InlineData(null)]
+    public void ConfigureFromEnvironment_HasNoHeadCommitWhenTheEventDoesNotSayOne(string? payload)
+    {
+        var options = new GitHubActionsOptions();
+        GitHubActionsOptions.ConfigureFromEnvironment(
+            options,
+            new Dictionary<string, string> { ["GITHUB_EVENT_PATH"] = "/event.json" }.GetValueOrDefault,
+            _ => payload);
+
+        options.HeadCommit.ShouldBeNull();
     }
 
     [Fact]

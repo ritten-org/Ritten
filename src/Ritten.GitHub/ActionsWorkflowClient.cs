@@ -25,16 +25,16 @@ internal sealed class ActionsWorkflowClient : IActionsWorkflows
     public IFile File(IDirectory repository, string name) => repository.GetFile($"{WorkflowDirectory}/{name}.yml");
 
     /// <inheritdoc />
-    public async Task<Result<ActionsWorkflow>> Read(IFile file, CancellationToken cancellationToken = default)
+    public async Task<Result<ActionsWorkflow>> Read(IFile file, CancellationToken ct = default)
     {
         using var reader = new StreamReader(file.OpenRead());
-        return Parse(await reader.ReadToEndAsync(cancellationToken));
+        return Parse(await reader.ReadToEndAsync(ct));
     }
 
     /// <inheritdoc />
-    public async Task Write(IFile file, ActionsWorkflow workflow, CancellationToken cancellationToken = default)
+    public async Task Write(IFile file, ActionsWorkflow workflow, CancellationToken ct = default)
     {
-        await file.WriteAllText(Render(workflow), cancellationToken: cancellationToken);
+        await file.WriteAllText(Render(workflow), ct: ct);
     }
 
     /// <inheritdoc />

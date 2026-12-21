@@ -162,6 +162,14 @@ public class GitHubActionsRuntimeTests
 
         builder.Services.Count(d => d.ServiceType == typeof(IWorkflowResultSink)).ShouldBe(2);
         builder.Services.Count(d => d.ServiceType == typeof(IGitHubCommentService)).ShouldBe(1);
+        builder.Services.Count(d => d.ServiceType == typeof(IPullRequestArtifactSink)).ShouldBe(1);
+        builder.Services.Count(d => d.ServiceType == typeof(IGitHubPullRequestArtifacts)).ShouldBe(1);
+    }
+
+    [Fact]
+    public void ClaimsTheEventPayload_WhichSaysWhatTheRunBuilt()
+    {
+        new GitHubActionsRuntime().Claims.ShouldContain("GITHUB_EVENT_PATH");
     }
 
     private static ServiceProvider Build(

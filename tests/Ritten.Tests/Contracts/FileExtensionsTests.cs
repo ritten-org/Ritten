@@ -35,7 +35,7 @@ public class FileExtensionsTests : IDisposable
     {
         var file = new PhysicalFile(Path.Combine(_root.FullName, "nested", "deeper", "unit.service"));
 
-        await file.WriteAllText("[Service]\n", cancellationToken: Ct);
+        await file.WriteAllText("[Service]\n", ct: Ct);
 
         (await file.ReadAllTextIfExists(Ct)).ShouldBe("[Service]\n");
     }
@@ -46,9 +46,9 @@ public class FileExtensionsTests : IDisposable
     public async Task WriteAllText_ReplacesALongerFileWithoutKeepingItsTail(bool atomic)
     {
         var file = File("unit.txt");
-        await file.WriteAllText("a much longer first version of the file", cancellationToken: Ct);
+        await file.WriteAllText("a much longer first version of the file", ct: Ct);
 
-        await file.WriteAllText("short", atomic, cancellationToken: Ct);
+        await file.WriteAllText("short", atomic, ct: Ct);
 
         (await file.ReadAllTextIfExists(Ct)).ShouldBe("short");
     }
@@ -56,8 +56,8 @@ public class FileExtensionsTests : IDisposable
     [Fact]
     public async Task WriteAllText_LeavesNothingBesideTheFile()
     {
-        await File("unit.txt").WriteAllText("one", cancellationToken: Ct);
-        await File("unit.txt").WriteAllText("two", cancellationToken: Ct);
+        await File("unit.txt").WriteAllText("one", ct: Ct);
+        await File("unit.txt").WriteAllText("two", ct: Ct);
 
         _root.GetFiles().Select(f => f.Name).ShouldBe(["unit.txt"]);
     }
@@ -68,10 +68,10 @@ public class FileExtensionsTests : IDisposable
         // The rename is what makes it atomic: a reader holding the old file keeps reading the old
         // text, where an in-place write would have changed it under them.
         var file = File("unit.txt");
-        await file.WriteAllText("old", cancellationToken: Ct);
+        await file.WriteAllText("old", ct: Ct);
         using var reader = new StreamReader(file.OpenRead());
 
-        await file.WriteAllText("new", cancellationToken: Ct);
+        await file.WriteAllText("new", ct: Ct);
 
         (await reader.ReadToEndAsync(Ct)).ShouldBe("old");
         (await file.ReadAllTextIfExists(Ct)).ShouldBe("new");
@@ -82,10 +82,10 @@ public class FileExtensionsTests : IDisposable
     {
         Assert.SkipWhen(OperatingSystem.IsWindows(), "Unix permissions.");
         var file = File("secret.env");
-        await file.WriteAllText("TOKEN=one", cancellationToken: Ct);
+        await file.WriteAllText("TOKEN=one", ct: Ct);
         file.SetUnixFileMode(UnixFileMode.UserRead | UnixFileMode.UserWrite);
 
-        await file.WriteAllText("TOKEN=two", cancellationToken: Ct);
+        await file.WriteAllText("TOKEN=two", ct: Ct);
 
         file.GetUnixFileMode().ShouldBe(UnixFileMode.UserRead | UnixFileMode.UserWrite);
     }
@@ -96,7 +96,7 @@ public class FileExtensionsTests : IDisposable
         Assert.SkipWhen(OperatingSystem.IsWindows(), "Unix permissions.");
         var file = File("secret.env");
 
-        await file.WriteAllText("TOKEN=one", mode: UnixFileMode.UserRead | UnixFileMode.UserWrite, cancellationToken: Ct);
+        await file.WriteAllText("TOKEN=one", mode: UnixFileMode.UserRead | UnixFileMode.UserWrite, ct: Ct);
 
         file.GetUnixFileMode().ShouldBe(UnixFileMode.UserRead | UnixFileMode.UserWrite);
     }
@@ -106,7 +106,7 @@ public class FileExtensionsTests : IDisposable
     {
         var file = MemoryFile.Existing("unit.txt", "old");
 
-        await file.WriteAllText("new", atomic: false, cancellationToken: Ct);
+        await file.WriteAllText("new", atomic: false, ct: Ct);
 
         file.Text.ShouldBe("new");
         file.Writes.ShouldBe(1);
@@ -120,9 +120,9 @@ public class FileExtensionsTests : IDisposable
         var file = Substitute.For<IFile>();
         file.Name.Returns("unit.txt");
         file.Directory.Returns(directory);
-        // The staged file cannot move onto a destination it does not recognise: the replace fails.
+        // The staged file cannot move onto a destination it does not recognize: the replace fails.
 
-        await Should.ThrowAsync<InvalidCastException>(() => file.WriteAllText("new", cancellationToken: Ct));
+        await Should.ThrowAsync<InvalidCastException>(() => file.WriteAllText("new", ct: Ct));
 
         directory.FileNames.ShouldBeEmpty();
     }
