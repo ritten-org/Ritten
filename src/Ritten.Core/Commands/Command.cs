@@ -51,6 +51,11 @@ public record Command
     public bool ThrowsOnError { get; init; }
 
     /// <summary>
+    /// How long the command gets to stop itself gracefully when cancelled, before it's killed.
+    /// </summary>
+    public TimeSpan StopTimeout { get; init; } = TimeSpan.FromSeconds(10);
+
+    /// <summary>
     /// The effect running this command would have on its environment.
     /// </summary>
     public CommandEffect Effect { get; init; } = CommandEffect.Change;
@@ -125,6 +130,15 @@ public record Command
     /// Returns a copy of the command that throws a <see cref="CommandFailedException"/> if it exits non-zero.
     /// </summary>
     public Command ThrowOnError() => this with { ThrowsOnError = true };
+
+    /// <summary>
+    /// Returns a copy of the command with the given <see cref="StopTimeout"/>.
+    /// </summary>
+    public Command WithStopTimeout(TimeSpan timeout)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(timeout, TimeSpan.Zero);
+        return this with { StopTimeout = timeout };
+    }
 
     /// <summary>
     /// Returns a copy of the command with the given effect.
