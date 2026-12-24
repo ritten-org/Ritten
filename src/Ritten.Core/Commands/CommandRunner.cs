@@ -15,6 +15,9 @@ namespace Ritten.Commands;
 /// directory; outside a run there is none, and commands run in the process's directory.</param>
 internal class CommandRunner(IWorkflowLog log, ILogger<CommandRunner> logger, IFileSystem? fileSystem = null) : ICommandRunner
 {
+    // Enough for what has ended to be heard of, without waiting on whatever still holds its output open.
+    private static readonly TimeSpan Settling = TimeSpan.FromSeconds(2);
+
     public async Task<CommandResult> Run(Command command, CancellationToken cancellationToken = default)
     {
         var executable = Path.GetFileName(command.Path);
@@ -85,38 +88,33 @@ internal class CommandRunner(IWorkflowLog log, ILogger<CommandRunner> logger, IF
         }
 
         // The executable and where it ran, never the arguments: they can carry secrets.
+        cancellationToken.ThrowIfCancellationRequested();
         logger.LogDebug("Running {Executable} in {Directory}.", Path.GetFileName(command.Path), directory);
         process.Start();
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
 
-        if (command.StandardInput is not null)
+        var outputDone = Task.WhenAll(stdOutDone.Task, stdErrDone.Task);
+        try
         {
-            await process.StandardInput.WriteAsync(command.StandardInput.AsMemory(), cancellationToken);
-            process.StandardInput.Close();
+            if (command.StandardInput is not null)
+            {
+                await process.StandardInput.WriteAsync(command.StandardInput.AsMemory(), cancellationToken);
+                process.StandardInput.Close();
+            }
+
+            await exitTcs.Task.WaitAsync(cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Seen through to its end, so whoever cancelled it can act on what it left without racing it, and what it
+            // says as it stops is still told.
+            await Stop(process, command);
+            await CompletesWithin(outputDone, Settling);
+            throw;
         }
 
-        await using var _ = cancellationToken.Register(() =>
-        {
-            try
-            {
-                if (!process.HasExited)
-                {
-                    process.Kill(true);
-                }
-            }
-            catch
-            {
-                // Process may have exited between the check and Kill; ignore.
-            }
-        });
-
-        await exitTcs.Task.WaitAsync(cancellationToken);
-
-        await Task.WhenAny(
-            Task.WhenAll(stdOutDone.Task, stdErrDone.Task),
-            Task.Delay(TimeSpan.FromSeconds(2), CancellationToken.None)
-        );
+        await CompletesWithin(outputDone, Settling);
 
         var exitLogLevel = process.ExitCode == 0 ? WorkflowLogLevel.Verbose : WorkflowLogLevel.Detail;
         log.Log(exitLogLevel, $"Exit code: {process.ExitCode}");
@@ -131,6 +129,35 @@ internal class CommandRunner(IWorkflowLog log, ILogger<CommandRunner> logger, IF
 
         return result;
     }
+
+    private async Task Stop(Process process, Command command)
+    {
+        var executable = Path.GetFileName(command.Path);
+        using var tree = ProcessTree.Read(process);
+        using var abandoned = new CancellationTokenSource();
+        var exited = tree.WaitForExit(abandoned.Token);
+
+        // Windows has no signal to tell a process with.
+        if (command.StopTimeout > TimeSpan.Zero && !OperatingSystem.IsWindows())
+        {
+            logger.LogDebug("Telling {Executable} to stop; it has {StopTimeout}.", executable, command.StopTimeout);
+            tree.Terminate();
+            if (await CompletesWithin(exited, command.StopTimeout))
+            {
+                return;
+            }
+
+            log.Warning($"{executable} did not stop within {command.StopTimeout.TotalSeconds:0.#}s, and is killed.");
+            logger.LogWarning("{Executable} did not stop within {StopTimeout}, and is killed.", executable, command.StopTimeout);
+        }
+
+        tree.Kill();
+        await CompletesWithin(exited, Settling);
+        await abandoned.CancelAsync();
+    }
+
+    private static async Task<bool> CompletesWithin(Task task, TimeSpan timeout) =>
+        await Task.WhenAny(task, Task.Delay(timeout, CancellationToken.None)) == task;
 
     private static string FailureMessage(Command command, CommandResult result)
     {

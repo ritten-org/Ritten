@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.41.0] - 2026-12-24
+
+### Added
+
+- **Command stop timeouts.** (`Command.StopTimeout`, `WithStopTimeout`) lets you set a grace period for a command to terminate gracefully when canceled.
+
+### Changed
+
+- **Graceful command shutdown.** When canceled, `ICommandRunner` sends `SIGTERM` to the running command and its process tree.
+
+### Fixed
+
+- **A command canceled while its input was being written is stopped**, where it used to be left running, and a run already canceled no longer starts its command.
+
 ## [0.40.1] - 2026-12-22
 
 ### Fixed
@@ -512,6 +526,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Initial release.
 
+[0.41.0]: https://github.com/ritten-org/Ritten/compare/v0.40.1...v0.41.0
 [0.40.1]: https://github.com/ritten-org/Ritten/compare/v0.40.0...v0.40.1
 [0.40.0]: https://github.com/ritten-org/Ritten/compare/v0.39.1...v0.40.0
 [0.39.1]: https://github.com/ritten-org/Ritten/compare/v0.39.0...v0.39.1

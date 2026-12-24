@@ -193,6 +193,114 @@ public class CommandRunnerTests
         result.StandardOutput.Trim().ShouldBe("hi");
     }
 
+    [Fact]
+    public async Task Run_TellsACancelledCommandToStop_AndWaitsForItToPutBackWhatItChanged()
+    {
+        using var root = TempDirectory.Create();
+        var log = Substitute.For<IWorkflowLog>();
+        using var cancelled = CancelOnceStarted(log);
+        var command = Shell("trap 'sleep 0.3; echo restored; touch restored; exit 0' TERM; echo started; while :; do sleep 0.05; done");
+
+        await Should.ThrowAsync<OperationCanceledException>(() => Runner(log, root.Path).Run(command, cancelled.Token));
+
+        File.Exists(Path.Combine(root.Path, "restored")).ShouldBeTrue();
+        log.Received().Log(WorkflowLogLevel.Detail, "restored");
+    }
+
+    [Fact]
+    public async Task Run_WaitsForWhatACancelledCommandStarted_WhenTheCommandDoesNot()
+    {
+        // As `dotnet` runs a local tool: it ends as soon as it is told to, and neither tells the tool nor waits for it.
+        using var root = TempDirectory.Create();
+        var log = Substitute.For<IWorkflowLog>();
+        using var cancelled = CancelOnceStarted(log);
+        await File.WriteAllTextAsync(
+            Path.Combine(root.Path, "tool.sh"),
+            "trap 'sleep 0.3; touch restored; exit 0' TERM; echo started; while :; do sleep 0.05; done",
+            TestContext.Current.CancellationToken);
+
+        await Should.ThrowAsync<OperationCanceledException>(() => Runner(log, root.Path).Run(Shell("/bin/sh tool.sh & wait"), cancelled.Token));
+
+        File.Exists(Path.Combine(root.Path, "restored")).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Run_KillsACancelledCommandThatDoesNotStopInTime_WithWhatItStarted()
+    {
+        using var root = TempDirectory.Create();
+        var log = Substitute.For<IWorkflowLog>();
+        using var cancelled = CancelOnceStarted(log);
+        var command = Shell("trap '' TERM; sleep 60 & echo $! > child; echo started; wait").WithStopTimeout(TimeSpan.FromMilliseconds(200));
+
+        await Should.ThrowAsync<OperationCanceledException>(() => Runner(log, root.Path).Run(command, cancelled.Token));
+
+        var child = int.Parse(await File.ReadAllTextAsync(Path.Combine(root.Path, "child"), TestContext.Current.CancellationToken));
+        await ShouldEnd(child);
+    }
+
+    [Fact]
+    public async Task Run_KillsACancelledCommandWithNoTimeToStopAtOnce()
+    {
+        using var root = TempDirectory.Create();
+        var log = Substitute.For<IWorkflowLog>();
+        using var cancelled = CancelOnceStarted(log);
+        var command = Shell("trap 'touch told; exit 0' TERM; echo started; while :; do sleep 0.05; done").WithStopTimeout(TimeSpan.Zero);
+
+        await Should.ThrowAsync<OperationCanceledException>(() => Runner(log, root.Path).Run(command, cancelled.Token));
+
+        File.Exists(Path.Combine(root.Path, "told")).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Run_StopsACommandCancelledWhileItsInputIsWritten()
+    {
+        using var root = TempDirectory.Create();
+        var log = Substitute.For<IWorkflowLog>();
+        using var cancelled = CancelOnceStarted(log);
+
+        // More than a pipe holds, and nothing reads it: the write is still going when the run is cancelled.
+        var command = Shell("trap 'touch told; exit 0' TERM; echo started; while :; do sleep 0.05; done").WithInput(new string('x', 1_000_000));
+
+        await Should.ThrowAsync<OperationCanceledException>(() => Runner(log, root.Path).Run(command, cancelled.Token));
+
+        File.Exists(Path.Combine(root.Path, "told")).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Run_StartsNothingOnceCancelled()
+    {
+        using var root = TempDirectory.Create();
+
+        await Should.ThrowAsync<OperationCanceledException>(() => Runner(root.Path).Run(Shell("touch ran"), new CancellationToken(canceled: true)));
+
+        File.Exists(Path.Combine(root.Path, "ran")).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void WithStopTimeout_RefusesATimeBelowZero() =>
+        Should.Throw<ArgumentOutOfRangeException>(() => Shell("true").WithStopTimeout(TimeSpan.FromSeconds(-1)));
+
+    // Cancelled by the command's own word that it has started, by when its trap is set.
+    private static CancellationTokenSource CancelOnceStarted(IWorkflowLog log)
+    {
+        var source = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        log.When(narrative => narrative.Log(WorkflowLogLevel.Detail, "started")).Do(_ => source.CancelAsync());
+        return source;
+    }
+
+    private static async Task ShouldEnd(int processId)
+    {
+        try
+        {
+            using var process = Process.GetProcessById(processId);
+            await process.WaitForExitAsync(TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        }
+        catch (ArgumentException)
+        {
+            // Gone already.
+        }
+    }
+
     private sealed class ListLogger : ILogger<CommandRunner>
     {
         public List<string> Messages { get; } = [];
