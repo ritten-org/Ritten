@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.42.1] - 2026-12-25
+
+### Fixed
+
+- **An option whose text reads as nothing is refused**, with "needs a value", where 0.42.0 took the error itself for the value.
+
 ## [0.42.0] - 2026-12-25
 
 ### Added
@@ -543,6 +549,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Initial release.
 
+[0.42.1]: https://github.com/ritten-org/Ritten/compare/v0.42.0...v0.42.1
 [0.42.0]: https://github.com/ritten-org/Ritten/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/ritten-org/Ritten/compare/v0.40.1...v0.41.0
 [0.40.1]: https://github.com/ritten-org/Ritten/compare/v0.40.0...v0.40.1

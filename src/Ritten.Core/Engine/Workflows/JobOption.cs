@@ -87,9 +87,13 @@ public sealed class JobOption
     {
         try
         {
-            return value.Deserialize(Property.PropertyType, ArgumentsModel.SerializerOptions) is { } read
-                ? read
-                : Error.Invalid($"'--{Name}' needs a value.");
+            // Not one conditional expression: beside an object, the error would be an object too, and so a value.
+            if (value.Deserialize(Property.PropertyType, ArgumentsModel.SerializerOptions) is { } read)
+            {
+                return read;
+            }
+
+            return Error.Invalid($"'--{Name}' needs a value.");
         }
         catch (JsonException exception)
         {
