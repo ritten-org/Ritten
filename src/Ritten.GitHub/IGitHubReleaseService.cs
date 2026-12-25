@@ -1,3 +1,5 @@
+using Ritten.Contracts.FileSystem;
+
 namespace Ritten.GitHub;
 
 /// <summary>
@@ -23,4 +25,13 @@ public interface IGitHubReleaseService
     /// <param name="makeLatest">Whether GitHub should mark this release as the repository's latest; backports pass <c>false</c>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
     Task Create(RepositoryPath repository, string tag, string title, string notes, bool makeLatest = true, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Attaches files to the release for the given tag.
+    /// </summary>
+    /// <param name="repository">The repository the release is in.</param>
+    /// <param name="tag">The git tag the release is for.</param>
+    /// <param name="files">The files to attach, each under its own name.</param>
+    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
+    Task Attach(RepositoryPath repository, string tag, IReadOnlyList<IFile> files, CancellationToken cancellationToken = default);
 }

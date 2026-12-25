@@ -1,3 +1,4 @@
+using Ritten.Contracts.FileSystem;
 using Ritten.Reporting;
 
 namespace Ritten.GitHub;
@@ -18,6 +19,17 @@ internal class GitHubDryRunReleaseService(IWorkflowLog log) : IGitHubReleaseServ
     public Task Create(RepositoryPath repository, string tag, string title, string notes, bool makeLatest = true, CancellationToken cancellationToken = default)
     {
         log.Skipped($"Would create the GitHub release {title} for tag {tag} in {repository}, {(makeLatest ? "marked latest" : "not marked latest")}.");
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    public Task Attach(RepositoryPath repository, string tag, IReadOnlyList<IFile> files, CancellationToken cancellationToken = default)
+    {
+        foreach (var file in files)
+        {
+            log.Skipped($"Would attach {file.Name} to the GitHub release for tag {tag} in {repository}.");
+        }
+
         return Task.CompletedTask;
     }
 }
