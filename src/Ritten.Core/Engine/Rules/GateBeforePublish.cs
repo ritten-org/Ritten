@@ -1,5 +1,6 @@
 using Ritten.Contracts;
 using Ritten.Engine.Workflows;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Engine.Rules;
 
@@ -20,7 +21,7 @@ public sealed class GateBeforePublish : IJobRule
 
         if (job.Steps.TakeWhile(s => s != firstPublish).All(s => s.Kind != StepKind.Gate))
         {
-            yield return Result.Error($"'{firstPublish.Name}' is irreversible, but no gate runs before it. Add a gate ahead of the first publish step.");
+            yield return Error.Invalid($"'{firstPublish.Name}' is irreversible, but no gate runs before it. Add a gate ahead of the first publish step.");
         }
     }
 }

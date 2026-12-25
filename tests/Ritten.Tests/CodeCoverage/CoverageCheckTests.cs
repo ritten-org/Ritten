@@ -51,7 +51,7 @@ public class CoverageCheckTests
         var result = Step().Run(_thresholds, ThreeQuarters);
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem()
+        result.Errors.ShouldHaveSingleItem()
             .Message.ShouldBe("Line coverage 75.0% is below the minimum 80.0%.");
         _section.Tone.ShouldBe(ReportTone.Failure);
     }
@@ -63,7 +63,7 @@ public class CoverageCheckTests
 
         var result = Step().Run(_thresholds, ThreeQuarters);
 
-        result.Errors.ShouldNotBeNull().Count.ShouldBe(2);
+        result.Errors.Count.ShouldBe(2);
     }
 
     private CoverageCheck Step() => new(_report);

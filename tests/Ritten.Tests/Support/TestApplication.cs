@@ -3,6 +3,7 @@ using Ritten.Contracts;
 using Ritten.Engine;
 using Ritten.Engine.Runtimes;
 using Ritten.Engine.Workflows;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Tests.Support;
 

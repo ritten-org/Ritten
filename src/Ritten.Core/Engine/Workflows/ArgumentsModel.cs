@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Engine.Workflows;
 
@@ -65,25 +66,25 @@ internal sealed class ArgumentsModel
     {
         foreach (var group in Inputs.GroupBy(i => i.Type).Where(g => g.Count() > 1))
         {
-            yield return Result.Error(
+            yield return Error.Invalid(
                 $"{Type.Name} has several properties of type {group.Key.Name} ({string.Join(", ", group.Select(i => i.Property.Name))}); " +
                 "steps receive arguments by type, so each needs a type of its own.");
         }
 
         foreach (var input in Inputs.Where(i => IsScalar(i.Type)))
         {
-            yield return Result.Error(
+            yield return Error.Invalid(
                 $"{Type.Name}.{input.Property.Name} is a {input.Type.Name}; give it a type that says what it is, since steps receive it by type.");
         }
 
         foreach (var input in Inputs.Where(i => IsOption(i.Property) && i.Property.GetCustomAttribute<System.Runtime.CompilerServices.RequiredMemberAttribute>() is not null))
         {
-            yield return Result.Error($"{Type.Name}.{input.Property.Name} is read from the command line, so it can't be required; give it a default.");
+            yield return Error.Invalid($"{Type.Name}.{input.Property.Name} is read from the command line, so it can't be required; give it a default.");
         }
 
         foreach (var input in Inputs.Where(i => IsOption(i.Property) && i.Property.SetMethod is null))
         {
-            yield return Result.Error($"{Type.Name}.{input.Property.Name} is read from the command line, so it needs a setter or init accessor.");
+            yield return Error.Invalid($"{Type.Name}.{input.Property.Name} is read from the command line, so it needs a setter or init accessor.");
         }
     }
 
@@ -114,23 +115,23 @@ internal sealed class ArgumentsModel
 
             if (file.Deserialize(Type, SerializerOptions) is not { } read)
             {
-                return Result.Error($"'{project.FilePath}' is empty.");
+                return Error.Invalid($"'{project.FilePath}' is empty.");
             }
 
             arguments = read;
         }
         catch (JsonException exception)
         {
-            return Result.Error($"Could not read '{project.FilePath}': {exception.Message}", exception);
+            return Diagnostic.Invalid($"Could not read '{project.FilePath}': {exception.Message}", exception);
         }
 
-        List<Error> errors = [];
+        var errors = new ErrorCollector();
         foreach (var (option, given) in options)
         {
-            errors.AddRange(option.Set(arguments, given));
+            errors.Add(option.Set(arguments, given));
         }
 
-        return errors.Count > 0 ? errors : new Result<object>(arguments);
+        return errors.ToResult(arguments);
     }
 
     /// <summary>

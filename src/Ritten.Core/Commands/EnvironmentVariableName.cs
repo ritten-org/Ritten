@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using Ritten.Engine;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Commands;
 
@@ -19,14 +19,14 @@ public sealed partial record EnvironmentVariableName : IComparable<EnvironmentVa
     /// The name, or an error saying why it is not one: for a name read from somewhere, such as an env file.
     /// </summary>
     public static Result<EnvironmentVariableName> Parse(string value) =>
-        IsName(value) ? new EnvironmentVariableName(value) : new Error($"'{value}' is not an environment variable name: a letter or underscore, then letters, digits and underscores.");
+        IsName(value) ? new EnvironmentVariableName(value) : Error.Invalid($"'{value}' is not an environment variable name: a letter or underscore, then letters, digits and underscores.");
 
     /// <summary>
     /// The name written in code; one that is not a name is a programming error.
     /// </summary>
     /// <exception cref="ArgumentException">The value is not a name.</exception>
     public static EnvironmentVariableName From(string value) =>
-        IsName(value) ? new EnvironmentVariableName(value) : throw new ArgumentException(Parse(value).Errors?.FirstOrDefault()?.Message, nameof(value));
+        IsName(value) ? new EnvironmentVariableName(value) : throw new ArgumentException(Parse(value).Errors.FirstError.Message, nameof(value));
 
     /// <inheritdoc />
     public int CompareTo(EnvironmentVariableName? other) => string.CompareOrdinal(Value, other?.Value);

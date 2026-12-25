@@ -31,13 +31,13 @@ public class PullRequestArtifactNameTests
     [InlineData("/ · /")]
     public void Parse_RefusesAValueWithNothingToNameBy(string value)
     {
-        PullRequestArtifactName.Parse(value).Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("no letters or numbers");
+        PullRequestArtifactName.Parse(value).Errors.ShouldHaveSingleItem().Message.ShouldContain("no letters or numbers");
     }
 
     [Fact]
     public void Parse_RefusesDigitsAlone_WhichWouldAddressAnArtifactByNumber()
     {
-        PullRequestArtifactName.Parse("42").Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("letters");
+        PullRequestArtifactName.Parse("42").Errors.ShouldHaveSingleItem().Message.ShouldContain("letters");
         PullRequestArtifactName.Parse("PR 42").IsSuccess.ShouldBeTrue();
     }
 

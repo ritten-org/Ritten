@@ -3,6 +3,7 @@ using NuGet.Versioning;
 using Ritten.Changelogs;
 using Ritten.Changelogs.Steps;
 using Ritten.DotNet;
+using Ritten.Engine;
 using Ritten.Reporting;
 using Ritten.Tests.Support;
 
@@ -88,8 +89,8 @@ public class CheckChangelogLinksTests
 
         var result = Step().Run(_options, TestOptions.Release(), Project(), changelog);
 
-        var error = result.Errors.ShouldNotBeNull().ShouldHaveSingleItem();
-        var block = error.Verbatim.ShouldNotBeNull();
+        var error = result.Errors.ShouldHaveSingleItem();
+        var block = error.ShouldBeOfType<Diagnostic>().Verbatim.ShouldNotBeNull();
         block.ShouldContain("[1.2.0]: https://github.com/example/repo/releases/tag/v1.2.0");
         block.Split('\n').ShouldAllBe(line => line == line.TrimStart());
     }

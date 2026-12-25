@@ -11,6 +11,7 @@ using Ritten.Engine.Runtimes;
 using Ritten.Engine.Workflows;
 using Ritten.Reporting;
 using Spectre.Console;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Engine;
 
@@ -96,7 +97,7 @@ public sealed class WorkflowApplicationBuilder : IWorkflowBuilder
         }
         catch (AggregateException exception)
         {
-            return Fail([.. exception.InnerExceptions.Select(e => Result.Error(e.Message, e))]);
+            return Fail([.. exception.InnerExceptions.Select(e => Diagnostic.Invalid(e.Message, e))]);
         }
 
         var workflows = new WorkflowSet([.. provider.GetServices<IWorkflow>()]);
@@ -180,7 +181,7 @@ public sealed class WorkflowApplicationBuilder : IWorkflowBuilder
 
             foreach (var parameter in constructor.GetParameters().Where(p => !p.HasDefaultValue && !registered.IsService(p.ParameterType)))
             {
-                yield return Result.Error($"'{step.Name}' needs a {parameter.ParameterType.Name}, which no service registers.");
+                yield return Error.Invalid($"'{step.Name}' needs a {parameter.ParameterType.Name}, which no service registers.");
             }
         }
     }

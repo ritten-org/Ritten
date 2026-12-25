@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Ritten.Contracts.FileSystem;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Engine;
 
@@ -28,7 +29,7 @@ internal sealed class ProjectFileClient : IProjectFiles
         using var reader = new StreamReader(file.OpenRead());
         var document = Parse(await reader.ReadToEndAsync(ct));
         return document.IsError
-            ? new Result<ProjectFile>([Result.Error($"Could not read '{file.Name}': {document.Errors.First().Message}")])
+            ? Error.Invalid($"Could not read '{file.Name}': {document.Errors.FirstError.Message}")
             : document;
     }
 
@@ -52,11 +53,11 @@ internal sealed class ProjectFileClient : IProjectFiles
             // meant, so it's refused rather than quietly replaced.
             return JsonNode.Parse(json, NodeOptions, DocumentOptions) is JsonObject root
                 ? new ProjectFile(root)
-                : Result.Error("it isn't an object.");
+                : Error.Invalid("it isn't an object.");
         }
         catch (JsonException exception)
         {
-            return Result.Error(exception.Message, exception);
+            return Diagnostic.Invalid(exception.Message, exception);
         }
     }
 

@@ -1,6 +1,6 @@
 using Ritten.Contracts;
-using Ritten.Engine;
 using Ritten.Reporting;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.DotNet.Steps;
 
@@ -35,8 +35,8 @@ public class DotnetFormatCheck(IDotNet dotnet, IWorkflowReport report)
             $"{summary}:\n" + string.Join('\n', result.UnformattedFiles.Select(f => $"- `{f}`")));
 
         return StepResult.Failed([
-            new Error($"{summary}:"),
-            .. result.UnformattedFiles.Select(f => new Error(f))
+            Error.Failure($"{summary}:"),
+            .. result.UnformattedFiles.Select(Error.Failure)
         ]);
     }
 }

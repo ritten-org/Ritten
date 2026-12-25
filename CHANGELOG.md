@@ -9,6 +9,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - **Packages are attached to the GitHub release.** The `deploy` job of the .NET package and tool workflows attaches every `.nupkg` it packed.
+- **`Diagnostic`**, an error that also carries the exception behind it (`Cause`) or content to copy (`Verbatim`).
+
+### Changed
+
+- **Results and errors come from [Wolfe.Toolbox](https://github.com/tom-wolfe/Wolfe.Toolbox).** `Result<T>` and `Error` are now in `Wolfe.Toolbox.Results`. An error has a kind, so `Result.Error("…")` and `Error.From("…")` become `Error.Invalid("…")`, `Error.Failure("…")` and so on.
+- **`Errors` is never null.** On a `Result<T>` or a `StepResult` that succeeded, it is empty.
+
+### Removed
+
+- **A string no longer converts to an `Error`.** `StepResult.Failed("…")` still takes one.
+- **`Error.Cause` and `Error.Verbatim`**, which are on `Diagnostic`.
 
 ## [0.41.0] - 2026-12-24
 

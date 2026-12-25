@@ -1,6 +1,6 @@
 using Ritten.Contracts;
-using Ritten.Engine;
 using Ritten.Reporting;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.DotNet.Steps;
 
@@ -25,7 +25,7 @@ internal static class ReportSectionExtensions
             }
 
             section.Details(summary, $"```\n{string.Join('\n', lines)}\n```");
-            return StepResult.Failed(lines.Select(Error.From));
+            return StepResult.Failed(lines.Select(Error.Failure));
         }
     }
 }

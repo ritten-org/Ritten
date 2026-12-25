@@ -32,7 +32,7 @@ public class CheckPackageMetadataTests
         var result = Step().Run(Packages(Complete("My.Package"), bare));
 
         result.IsFailure.ShouldBeTrue();
-        var error = result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message;
+        var error = result.Errors.ShouldHaveSingleItem().Message;
         error.ShouldContain("My.Package.Core");
         error.ShouldContain("PackageReadmeFile");
         error.ShouldContain("PackageLicenseExpression");
@@ -50,7 +50,7 @@ public class CheckPackageMetadataTests
         var result = Step().Run(Packages(placeholder));
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("a description (Description)");
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain("a description (Description)");
     }
 
     [Fact]

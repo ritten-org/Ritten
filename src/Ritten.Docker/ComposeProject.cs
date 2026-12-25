@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Ritten.Engine;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Docker;
 
@@ -22,7 +22,7 @@ public sealed record ComposeProject(IReadOnlyList<ComposeService> Services)
         }
         catch (JsonException e)
         {
-            return new Error($"compose printed something other than a project: {e.Message}");
+            return Error.Failure($"compose printed something other than a project: {e.Message}");
         }
 
         return new ComposeProject([

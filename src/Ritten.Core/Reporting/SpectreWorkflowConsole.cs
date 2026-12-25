@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Ritten.Contracts;
+using Ritten.Engine;
 using Ritten.Engine.Runs;
 using Spectre.Console;
 
@@ -52,7 +53,7 @@ internal sealed class SpectreWorkflowConsole(IAnsiConsole console, WorkflowLogLe
             foreach (var error in result.Errors)
             {
                 Write(4, $"[red]{Markup.Escape(error.Message)}[/]");
-                WriteVerbatim(error.Verbatim);
+                WriteVerbatim((error as Diagnostic)?.Verbatim);
             }
         }
         else

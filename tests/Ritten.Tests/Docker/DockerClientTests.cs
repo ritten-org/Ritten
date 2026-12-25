@@ -331,7 +331,7 @@ public class DockerClientTests
 
         var project = await _docker.ComposeConfig(new PhysicalDirectory("/srv/stack"), ct: TestContext.Current.CancellationToken);
 
-        project.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldStartWith("compose printed something other than a project");
+        project.Errors.ShouldHaveSingleItem().Message.ShouldStartWith("compose printed something other than a project");
     }
 
     [Fact]
@@ -341,7 +341,7 @@ public class DockerClientTests
 
         var project = await _docker.ComposeConfig(new PhysicalDirectory("/srv/stack"), ct: TestContext.Current.CancellationToken);
 
-        project.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldBe("services.web.image must be a string");
+        project.Errors.ShouldHaveSingleItem().Message.ShouldBe("services.web.image must be a string");
     }
 
     [Fact]

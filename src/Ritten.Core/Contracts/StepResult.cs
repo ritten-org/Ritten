@@ -1,5 +1,4 @@
-using System.Diagnostics.CodeAnalysis;
-using Ritten.Engine;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Contracts;
 
@@ -8,23 +7,28 @@ namespace Ritten.Contracts;
 /// </summary>
 /// <param name="ExitCode">The exit code of the individual step.</param>
 /// <param name="Continue">True if the workflow should continue execution, otherwise false.</param>
-/// <param name="Errors">Any errors associated with the result.</param>
-public record StepResult(ExitCode ExitCode, bool Continue, IReadOnlyCollection<Error>? Errors)
+/// <param name="Errors">What went wrong, empty when nothing did.</param>
+public record StepResult(ExitCode ExitCode, bool Continue, ErrorCollection Errors)
 {
     /// <summary>
     /// Represents a successful workflow step execution with no exceptions and continuation.
     /// </summary>
-    public static readonly StepResult Successful = new(ExitCode.Success, true, null);
+    public static readonly StepResult Successful = new(ExitCode.Success, true, ErrorCollection.Empty);
 
     /// <summary>
     /// Indicates that cancellation was requested, and the workflow should stop execution.
     /// </summary>
-    public static readonly StepResult StoppedAfterCancel = new(ExitCode.Cancelled, false, [new Error("Stopped after cancel.")]);
+    public static readonly StepResult StoppedAfterCancel = new(ExitCode.Cancelled, false, [Error.Failure("Stopped after cancel.")]);
 
     /// <summary>
     /// Indicates that the step found no work left for the job: the workflow stops here, successfully.
     /// </summary>
-    public static readonly StepResult NothingToDo = new(ExitCode.Success, false, null);
+    public static readonly StepResult NothingToDo = new(ExitCode.Success, false, ErrorCollection.Empty);
+
+    /// <summary>
+    /// Indicates that the step failed, with a message for whoever has to fix it.
+    /// </summary>
+    public static StepResult Failed(string message) => Failed(Error.Failure(message));
 
     /// <summary>
     /// Indicates that the step failed with an error.
@@ -34,12 +38,11 @@ public record StepResult(ExitCode ExitCode, bool Continue, IReadOnlyCollection<E
     /// <summary>
     /// Indicates that the step failed with multiple errors.
     /// </summary>
-    public static StepResult Failed(IEnumerable<Error> errors) => new(ExitCode.Failed, false, [.. errors]);
+    public static StepResult Failed(IEnumerable<Error> errors) => new(ExitCode.Failed, false, errors.ToErrors());
 
     /// <summary>
     /// Gets whether this result represents a failure.
     /// </summary>
-    [MemberNotNullWhen(true, nameof(Errors))]
     public bool IsFailure => !ExitCode.IsSuccess;
 
     /// <summary>

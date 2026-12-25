@@ -59,7 +59,7 @@ public class ReadChangelogTests
         var result = await Step().Run(_options, TestContext.Current.CancellationToken);
 
         result.Outcome.IsFailure.ShouldBeTrue();
-        result.Outcome.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain(_options.File);
+        result.Outcome.Errors.ShouldHaveSingleItem().Message.ShouldContain(_options.File);
         _changelogSection.Tone.ShouldBe(ReportTone.Failure);
     }
 

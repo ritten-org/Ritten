@@ -1,5 +1,6 @@
 using Ritten.Contracts;
 using Ritten.Reporting;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Engine.Workflows;
 

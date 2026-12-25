@@ -1,5 +1,6 @@
 using Ritten.Contracts.FileSystem;
 using Ritten.Engine;
+using Wolfe.Toolbox.Results;
 using YamlDotNet.Core;
 
 namespace Ritten.GitHub;
@@ -46,7 +47,7 @@ internal sealed class ActionsWorkflowClient : IActionsWorkflows
         }
         catch (YamlException exception)
         {
-            return Result.Error($"Could not read the workflow: {exception.Message}", exception);
+            return Diagnostic.Invalid($"Could not read the workflow: {exception.Message}", exception);
         }
     }
 

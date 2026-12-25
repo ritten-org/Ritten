@@ -17,6 +17,7 @@
     <PackageReference Include="Microsoft.Extensions.Logging" />
     <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="all" />
     <PackageReference Include="Spectre.Console" />
+    <PackageReference Include="Wolfe.Toolbox" />
   </ItemGroup>
 
 </Project>

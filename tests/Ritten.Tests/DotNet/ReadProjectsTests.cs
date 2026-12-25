@@ -39,7 +39,7 @@ public class ReadProjectsTests
         var result = await Step().Run(_build, TestContext.Current.CancellationToken);
 
         result.Outcome.IsFailure.ShouldBeTrue();
-        result.Outcome.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("src/Gone/Gone.csproj");
+        result.Outcome.Errors.ShouldHaveSingleItem().Message.ShouldContain("src/Gone/Gone.csproj");
     }
 
     private void Package(string path, string name, string version)

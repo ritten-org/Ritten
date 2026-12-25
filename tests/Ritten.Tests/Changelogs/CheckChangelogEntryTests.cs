@@ -81,7 +81,7 @@ public class CheckChangelogEntryTests
         var result = Step().Run(Project("1.2.0"), Releasable, changelog);
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("1.2.0");
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain("1.2.0");
         _changelogSection.Tone.ShouldBe(ReportTone.Failure);
     }
 
@@ -119,7 +119,7 @@ public class CheckChangelogEntryTests
         var result = Step().Run(Project("1.0.0-beta.1"), Releasable, changelog);
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("[Unreleased]");
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain("[Unreleased]");
     }
 
     [Fact]
@@ -136,7 +136,7 @@ public class CheckChangelogEntryTests
         var result = Step().Run(Project("1.0.0-beta.1"), Releasable, changelog);
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("empty");
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain("empty");
     }
 
     [Fact]
@@ -156,7 +156,7 @@ public class CheckChangelogEntryTests
         var result = Step().Run(Project("0.0.1"), Releasable, changelog);
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("0.0.1");
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain("0.0.1");
     }
 
     private static Project Project(string version) =>

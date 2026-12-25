@@ -1,6 +1,6 @@
 using Ritten.Contracts;
-using Ritten.Engine;
 using Ritten.Reporting;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.CodeCoverage.Steps;
 
@@ -25,12 +25,12 @@ public class CoverageCheck(IWorkflowReport report)
         List<Error> failures = [];
         if (thresholds.Line is { } line && coverage.LineRate < line)
         {
-            failures.Add($"Line coverage {coverage.LineRate:0.0}% is below the minimum {line:0.0}%.");
+            failures.Add(Error.Failure($"Line coverage {coverage.LineRate:0.0}% is below the minimum {line:0.0}%."));
         }
 
         if (thresholds.Branch is { } branch && coverage.BranchRate < branch)
         {
-            failures.Add($"Branch coverage {coverage.BranchRate:0.0}% is below the minimum {branch:0.0}%.");
+            failures.Add(Error.Failure($"Branch coverage {coverage.BranchRate:0.0}% is below the minimum {branch:0.0}%."));
         }
 
         if (failures.Count > 0)

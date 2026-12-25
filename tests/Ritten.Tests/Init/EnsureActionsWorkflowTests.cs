@@ -10,6 +10,7 @@ using Ritten.Init;
 using Ritten.Init.Steps;
 using Ritten.Reporting;
 using Ritten.Tests.Support;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Tests.Init;
 
@@ -40,7 +41,7 @@ public class EnsureActionsWorkflowTests
         _repository.GetFile(Arg.Any<string>()).Returns(_globalJson);
 
         _actions.Files(Arg.Any<IDirectory>()).Returns(_ => _existing);
-        _actions.Parse(Arg.Any<string>()).Returns(call => new Result<ActionsWorkflow>(ActionsWorkflow.Parse(call.Arg<string>())));
+        _actions.Parse(Arg.Any<string>()).Returns(call => ParsedAs(call.Arg<string>()));
         _actions.File(Arg.Any<IDirectory>(), Arg.Any<string>()).Returns(call =>
         {
             _created = call.ArgAt<string>(1);
@@ -227,7 +228,7 @@ public class EnsureActionsWorkflowTests
     private IFile SetWorkflow(string name, string content)
     {
         var file = File(name, exists: true);
-        var parsed = new Result<ActionsWorkflow>(ActionsWorkflow.Parse(content));
+        Result<ActionsWorkflow> parsed = ActionsWorkflow.Parse(content);
         _actions.Read(file, Arg.Any<CancellationToken>()).Returns(parsed);
         _existing.Clear();
         _existing.Add(file);
@@ -249,4 +250,6 @@ public class EnsureActionsWorkflowTests
         file.Exists.Returns(exists);
         return file;
     }
+
+    private static Result<ActionsWorkflow> ParsedAs(string content) => ActionsWorkflow.Parse(content);
 }

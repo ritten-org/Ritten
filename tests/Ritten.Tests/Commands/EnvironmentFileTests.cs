@@ -37,7 +37,7 @@ public class EnvironmentFileTests : IDisposable
         var entries = EnvironmentFile.Parse("A=1\nnot an assignment\n", "x.env");
 
         entries.IsError.ShouldBeTrue();
-        entries.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldStartWith("x.env:2:");
+        entries.Errors.ShouldHaveSingleItem().Message.ShouldStartWith("x.env:2:");
     }
 
     [Fact]
@@ -45,7 +45,7 @@ public class EnvironmentFileTests : IDisposable
     {
         var entries = EnvironmentFile.Parse("A=1\nMY-VAR=2\n", "x.env");
 
-        entries.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldBe(
+        entries.Errors.ShouldHaveSingleItem().Message.ShouldBe(
             "x.env:2: 'MY-VAR' is not an environment variable name: a letter or underscore, then letters, digits and underscores.");
     }
 
@@ -84,7 +84,7 @@ public class EnvironmentFileTests : IDisposable
         var variables = await EnvironmentFile.Load(new PhysicalFile(Path.Combine(_root, "missing.env")), _secretProvider, TestContext.Current.CancellationToken);
 
         variables.IsError.ShouldBeTrue();
-        variables.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("missing.env");
+        variables.Errors.ShouldHaveSingleItem().Message.ShouldContain("missing.env");
     }
 
     private PhysicalFile Write(string name, string contents)

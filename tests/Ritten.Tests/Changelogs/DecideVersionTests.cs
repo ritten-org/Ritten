@@ -67,7 +67,7 @@ public class DecideVersionTests
         var result = await Step().Run(RequestedVersion.None, Project("1.2.0"), Changelog(new ChangelogEntry { Added = ["A thing."] }), Published(), TestContext.Current.CancellationToken);
 
         result.Outcome.IsFailure.ShouldBeTrue();
-        result.Outcome.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("--version");
+        result.Outcome.Errors.ShouldHaveSingleItem().Message.ShouldContain("--version");
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public class DecideVersionTests
         var result = await Step().Run(RequestedVersion.None, Project("1.2.0"), Changelog(new ChangelogEntry { Added = ["A thing."] }), Published(), TestContext.Current.CancellationToken);
 
         result.Outcome.IsFailure.ShouldBeTrue();
-        result.Outcome.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("--auto-approve");
+        result.Outcome.Errors.ShouldHaveSingleItem().Message.ShouldContain("--auto-approve");
     }
 
     [Fact]

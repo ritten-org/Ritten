@@ -33,7 +33,7 @@ public class ReadCoverageTests
         var result = Step().Run();
 
         result.Outcome.IsFailure.ShouldBeTrue();
-        result.Outcome.Errors.ShouldNotBeNull().ShouldHaveSingleItem()
+        result.Outcome.Errors.ShouldHaveSingleItem()
             .Message.ShouldContain("Microsoft.Testing.Extensions.CodeCoverage");
     }
 

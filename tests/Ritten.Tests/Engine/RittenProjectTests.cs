@@ -74,7 +74,7 @@ public class RittenProjectTests : IDisposable
         project.IsError.ShouldBeTrue();
         var error = project.Errors.ShouldHaveSingleItem();
         error.Message.ShouldContain("Could not read");
-        error.Cause.ShouldBeOfType<JsonException>();
+        error.ShouldBeOfType<Diagnostic>().Cause.ShouldBeOfType<JsonException>();
     }
 
     [Fact]

@@ -1,7 +1,7 @@
 using Ritten.Contracts;
 using Ritten.Contracts.FileSystem;
-using Ritten.Engine;
 using Ritten.Reporting;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.DotNet.Steps;
 
@@ -71,8 +71,8 @@ public class DotnetTest(
 
             section.Details("Output", $"```\n{string.Join('\n', result.FailureOutput)}\n```");
             return StepResult.Failed([
-                new Error("`dotnet test` failed before reporting any results:"),
-                .. result.FailureOutput.Select(line => new Error(line))
+                Error.Failure("`dotnet test` failed before reporting any results:"),
+                .. result.FailureOutput.Select(Error.Failure)
             ]);
         }
 
@@ -82,11 +82,11 @@ public class DotnetTest(
             .Details("Failed tests", DescribeFailures(result.Failures));
 
         return StepResult.Failed([
-            new Error($"{summary}:"),
-            .. result.Failures.Take(MaxFailures).Select(f => new Error(
+            Error.Failure($"{summary}:"),
+            .. result.Failures.Take(MaxFailures).Select(f => Error.Failure(
                 f.Message.Length > 0 ? $"{f.TestName}: {f.Message}" : f.TestName)),
             .. result.Failures.Count > MaxFailures
-                ? new[] { new Error($"…and {result.Failures.Count - MaxFailures} more") }
+                ? new[] { Error.Failure($"…and {result.Failures.Count - MaxFailures} more") }
                 : []
         ]);
     }

@@ -47,7 +47,7 @@ public class DotnetRestoreTests
         var result = await Step().Run(TestContext.Current.CancellationToken);
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("NU1903");
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain("NU1903");
         _section.Tone.ShouldBe(ReportTone.Failure);
         _section.Entries.Count.ShouldBe(2);
         _section.Entries[1].ToMarkdown().ShouldContain("NU1903");
@@ -61,7 +61,7 @@ public class DotnetRestoreTests
         var result = await Step().Run(TestContext.Current.CancellationToken);
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("--verbose");
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain("--verbose");
         _section.Tone.ShouldBe(ReportTone.Failure);
     }
 

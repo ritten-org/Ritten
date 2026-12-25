@@ -1,7 +1,7 @@
 using Ritten.Contracts;
-using Ritten.Engine;
 using Ritten.Engine.Runs;
 using Ritten.Tests.Support;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Tests.Engine.Runs;
 
@@ -21,7 +21,7 @@ public class WorkflowResultTests
     public void StoppedAt_IsNothingWhenEveryStepRanOrOneFailed()
     {
         new WorkflowResult(ExitCode.Success, [new StepOutcome(First, StepResult.Successful)]).StoppedAt.ShouldBeNull();
-        new WorkflowResult(ExitCode.Failed, [new StepOutcome(First, StepResult.Failed(new Error("no")))]).StoppedAt.ShouldBeNull();
+        new WorkflowResult(ExitCode.Failed, [new StepOutcome(First, StepResult.Failed(Error.Failure("no")))]).StoppedAt.ShouldBeNull();
         new WorkflowResult(ExitCode.Cancelled, [new StepOutcome(First, StepResult.StoppedAfterCancel)]).StoppedAt.ShouldBeNull();
     }
 }
