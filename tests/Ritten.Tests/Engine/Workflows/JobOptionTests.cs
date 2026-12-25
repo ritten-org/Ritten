@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using NuGet.Versioning;
 using Ritten.DotNet;
 using Ritten.Engine.Workflows;
@@ -54,11 +56,39 @@ public class JobOptionTests
     public void Read_NamesTheChoicesForAValueThatIsNoneOfThem() =>
         LinesOption.Read("patch").Errors.ShouldHaveSingleItem().Message.ShouldBe("'--lines' takes major or minor, not 'patch'.");
 
+    [Fact]
+    public void Read_FailsForTextThatReadsAsNothing()
+    {
+        var name = ArgumentsModel.For(typeof(NameArguments)).Options.ShouldHaveSingleItem();
+
+        var read = name.Read(" ");
+
+        read.IsError.ShouldBeTrue();
+        read.Errors.ShouldHaveSingleItem().Message.ShouldBe("'--name' needs a value.");
+    }
+
     private static JobOption LinesOption => ArgumentsModel.For(typeof(LinesArguments)).Options.ShouldHaveSingleItem();
 
     private sealed record LinesArguments
     {
         [CommandLineOption("lines", "How releases are grouped.")]
         public ReleaseLine Lines { get; init; } = ReleaseLine.Major;
+    }
+
+    private sealed record NameArguments
+    {
+        [CommandLineOption("name", "A name, which blank text is not.")]
+        public Name? Name { get; init; }
+    }
+
+    [JsonConverter(typeof(BlankIsNothing))]
+    private sealed record Name(string Value);
+
+    private sealed class BlankIsNothing : JsonConverter<Name>
+    {
+        public override Name? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+            reader.GetString() is { } text && !string.IsNullOrWhiteSpace(text) ? new Name(text) : null;
+
+        public override void Write(Utf8JsonWriter writer, Name value, JsonSerializerOptions options) => writer.WriteStringValue(value.Value);
     }
 }
