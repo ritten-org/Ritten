@@ -1,5 +1,5 @@
 using Ritten.Contracts;
-using Ritten.Engine;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Tests.Engine;
 
@@ -18,14 +18,14 @@ public class StepResultTests
         // IsFailure promises callers that Errors is non-null, so anything failing by exit code
         // has to have one — the reporter walks them without checking.
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldNotBeEmpty();
+        result.Errors.ShouldNotBeEmpty();
     }
 
     [Fact]
     public void Successful_HasNoErrors()
     {
         StepResult.Successful.IsFailure.ShouldBeFalse();
-        StepResult.Successful.Errors.ShouldBeNull();
+        StepResult.Successful.Errors.ShouldBeEmpty();
     }
 
     [Fact]
@@ -33,7 +33,7 @@ public class StepResultTests
     {
         StepResult.NothingToDo.IsFailure.ShouldBeFalse();
         StepResult.NothingToDo.Continue.ShouldBeFalse();
-        StepResult.NothingToDo.Errors.ShouldBeNull();
+        StepResult.NothingToDo.Errors.ShouldBeEmpty();
     }
 
     [Fact]
@@ -74,8 +74,8 @@ public class StepResultTests
     [Fact]
     public void Failed_KeepsEveryErrorItWasGiven()
     {
-        var result = StepResult.Failed([new Error("First."), new Error("Second.")]);
+        var result = StepResult.Failed([Error.Failure("First."), Error.Failure("Second.")]);
 
-        result.Errors.ShouldNotBeNull().Select(e => e.Message).ShouldBe(["First.", "Second."]);
+        result.Errors.Select(e => e.Message).ShouldBe(["First.", "Second."]);
     }
 }

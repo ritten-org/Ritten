@@ -1,5 +1,6 @@
 using Ritten.Contracts;
 using Ritten.Engine;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Reporting;
 
@@ -44,7 +45,7 @@ public static class WorkflowLogExtensions
         /// <summary>
         /// Writes an error.
         /// </summary>
-        public void Error(Error error) => log.Log(WorkflowLogLevel.Error, error.Message, error.Cause);
+        public void Error(Error error) => log.Log(WorkflowLogLevel.Error, error.Message, (error as Diagnostic)?.Cause);
 
         /// <summary>
         /// Writes multiple errors.

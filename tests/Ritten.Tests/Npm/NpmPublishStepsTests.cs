@@ -58,7 +58,7 @@ public class NpmPublishStepsTests
 
         var result = await Authenticate().Run(new NpmReleaseSettings(), Ct);
 
-        result.Outcome.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain(NpmOptions.TokenVariable);
+        result.Outcome.Errors.ShouldHaveSingleItem().Message.ShouldContain(NpmOptions.TokenVariable);
     }
 
     [Fact]

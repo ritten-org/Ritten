@@ -35,7 +35,7 @@ public class ApprovalGateTests
         var result = await Step().Run(TheProject, TestContext.Current.CancellationToken);
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("not approved");
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain("not approved");
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public class ApprovalGateTests
         var result = await Step().Run(TheProject, TestContext.Current.CancellationToken);
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("--auto-approve");
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain("--auto-approve");
     }
 
     [Fact]

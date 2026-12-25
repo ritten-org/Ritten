@@ -1,7 +1,7 @@
 using System.Text;
 using Ritten.Contracts;
 using Ritten.Contracts.FileSystem;
-using Ritten.Engine;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Commands;
 
@@ -37,14 +37,14 @@ public static class EnvironmentFile
             var separator = assignment.IndexOf('=');
             if (separator <= 0)
             {
-                errors.Add(new Error($"{fileName}:{number}: expected NAME=value."));
+                errors.Add(Error.Invalid($"{fileName}:{number}: expected NAME=value."));
                 continue;
             }
 
             var name = EnvironmentVariableName.Parse(assignment[..separator].Trim());
             if (name.IsError)
             {
-                errors.AddRange(name.Errors.Select(error => new Error($"{fileName}:{number}: {error.Message}")));
+                errors.AddRange(name.Errors.Select(error => Error.Invalid($"{fileName}:{number}: {error.Message}")));
                 continue;
             }
 
@@ -64,7 +64,7 @@ public static class EnvironmentFile
     {
         if (!file.Exists)
         {
-            return new Error($"{file.AbsolutePath} does not exist.");
+            return Error.NotFound($"{file.AbsolutePath} does not exist.");
         }
 
         using var reader = new StreamReader(file.OpenRead(), Encoding.UTF8);

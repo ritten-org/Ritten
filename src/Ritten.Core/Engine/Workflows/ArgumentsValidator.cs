@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using System.Text.Json;
 using Ritten.Reporting;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Engine.Workflows;
 
@@ -39,7 +40,7 @@ public sealed class ArgumentsValidator<TArguments>
     {
         if (string.IsNullOrEmpty(setting.Compile()(_arguments)))
         {
-            _errors.Add(Result.Error($"'{SettingKey(setting)}' not set in {_source}."));
+            _errors.Add(Error.Invalid($"'{SettingKey(setting)}' not set in {_source}."));
         }
 
         return this;
@@ -54,7 +55,7 @@ public sealed class ArgumentsValidator<TArguments>
     {
         if (!satisfied(_arguments))
         {
-            _errors.Add(Result.Error(error));
+            _errors.Add(Error.Invalid(error));
         }
 
         return this;
@@ -79,7 +80,7 @@ public sealed class ArgumentsValidator<TArguments>
         }
         else
         {
-            _errors.Add(Result.Error($"{variable} is not set."));
+            _errors.Add(Error.Invalid($"{variable} is not set."));
         }
 
         return this;

@@ -1,6 +1,7 @@
 using Ritten.Contracts;
 using Ritten.Contracts.FileSystem;
 using Ritten.Engine.Rules;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Engine.Workflows;
 
@@ -63,7 +64,7 @@ internal sealed class WorkflowSet(IReadOnlyList<IWorkflow> workflows)
             .. workflows
                 .GroupBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
                 .Where(g => g.Count() > 1)
-                .Select(g => Result.Error($"Two workflows are registered under the name '{g.Key}'."))
+                .Select(g => Error.Invalid($"Two workflows are registered under the name '{g.Key}'."))
         ];
 
         foreach (var workflow in workflows)
@@ -72,7 +73,7 @@ internal sealed class WorkflowSet(IReadOnlyList<IWorkflow> workflows)
             errors.AddRange(jobs
                 .GroupBy(j => j.Name)
                 .Where(g => g.Count() > 1)
-                .Select(g => Result.Error($"The {workflow.Label} workflow declares two jobs named '{g.Key}'.")));
+                .Select(g => Error.Invalid($"The {workflow.Label} workflow declares two jobs named '{g.Key}'.")));
 
             foreach (var job in jobs)
             {
@@ -88,5 +89,5 @@ internal sealed class WorkflowSet(IReadOnlyList<IWorkflow> workflows)
     }
 
     private static Error Contextualize(IWorkflow workflow, IJob job, Error error) =>
-        Result.Error($"{workflow.Label} {job.Name}: {error.Message}", error.Cause);
+        error with { Message = $"{workflow.Label} {job.Name}: {error.Message}" };
 }

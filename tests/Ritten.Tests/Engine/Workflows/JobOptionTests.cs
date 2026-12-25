@@ -52,7 +52,7 @@ public class JobOptionTests
 
     [Fact]
     public void Read_NamesTheChoicesForAValueThatIsNoneOfThem() =>
-        LinesOption.Read("patch").Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldBe("'--lines' takes major or minor, not 'patch'.");
+        LinesOption.Read("patch").Errors.ShouldHaveSingleItem().Message.ShouldBe("'--lines' takes major or minor, not 'patch'.");
 
     private static JobOption LinesOption => ArgumentsModel.For(typeof(LinesArguments)).Options.ShouldHaveSingleItem();
 

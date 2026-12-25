@@ -109,7 +109,7 @@ public class GitHubReleaseTests
         var result = await Step().Run(TestOptions.Release(), Project("1.3.0"), _changelog, Releasable, _packed, TestContext.Current.CancellationToken);
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("1.3.0");
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain("1.3.0");
     }
 
     [Fact]
@@ -118,7 +118,7 @@ public class GitHubReleaseTests
         var result = await Step().Run(TestOptions.Release(), Project("1.2.0") with { Repository = null }, _changelog, Releasable, _packed, TestContext.Current.CancellationToken);
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("repository");
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain("repository");
     }
 
     private static Project Project(string version) =>

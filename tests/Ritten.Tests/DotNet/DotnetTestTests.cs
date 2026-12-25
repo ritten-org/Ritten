@@ -47,7 +47,7 @@ public class DotnetTestTests
         var result = await Step().Run(TestOptions.Build(), TestContext.Current.CancellationToken);
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().Select(e => e.Message).ShouldBe([
+        result.Errors.Select(e => e.Message).ShouldBe([
             "1 test failed (3 passed, 0 skipped):",
             "My.Tests.Boom: Expected true but was false"
         ]);
@@ -70,7 +70,7 @@ public class DotnetTestTests
         var result = await Step().Run(TestOptions.Build(), TestContext.Current.CancellationToken);
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().Select(e => e.Message).ShouldBe([
+        result.Errors.Select(e => e.Message).ShouldBe([
             "`dotnet test` failed before reporting any results:",
             "error: unknown option: --report-trx"
         ]);
@@ -86,7 +86,7 @@ public class DotnetTestTests
         var result = await Step().Run(TestOptions.Build(), TestContext.Current.CancellationToken);
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("--verbose");
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain("--verbose");
     }
 
     private void Respond(TestResult result) =>

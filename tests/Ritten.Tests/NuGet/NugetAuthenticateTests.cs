@@ -47,7 +47,7 @@ public class NugetAuthenticateTests
         var result = await Step().Run(TestOptions.Release(), TestContext.Current.CancellationToken);
 
         result.Outcome.IsFailure.ShouldBeTrue();
-        result.Outcome.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("RITTEN_NUGET_API_KEY");
+        result.Outcome.Errors.ShouldHaveSingleItem().Message.ShouldContain("RITTEN_NUGET_API_KEY");
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 using Ritten.Contracts;
 using Ritten.Engine.Workflows;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Engine.Rules;
 
@@ -19,7 +20,7 @@ public sealed class ProduceBeforeConsume : IJobRule
             {
                 if (!produced.Contains(parameter))
                 {
-                    yield return Result.Error($"'{step.Name}' needs a {parameter.Name}, which no earlier step produces.");
+                    yield return Error.Invalid($"'{step.Name}' needs a {parameter.Name}, which no earlier step produces.");
                 }
             }
 

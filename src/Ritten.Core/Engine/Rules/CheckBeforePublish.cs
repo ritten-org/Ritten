@@ -1,5 +1,6 @@
 using Ritten.Contracts;
 using Ritten.Engine.Workflows;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Engine.Rules;
 
@@ -20,7 +21,7 @@ public sealed class CheckBeforePublish : IJobRule
             }
             else if (published && step.Kind == StepKind.Check)
             {
-                yield return Result.Error($"'{step.Name}' checks after the job has already started publishing. Move checks ahead of the publish steps.");
+                yield return Error.Invalid($"'{step.Name}' checks after the job has already started publishing. Move checks ahead of the publish steps.");
             }
         }
     }

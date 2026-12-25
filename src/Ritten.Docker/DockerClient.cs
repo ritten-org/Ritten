@@ -1,6 +1,6 @@
 using Ritten.Commands;
 using Ritten.Contracts.FileSystem;
-using Ritten.Engine;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Docker;
 
@@ -120,7 +120,7 @@ internal sealed class DockerClient(ICommandRunner commands) : IDocker
         var result = await commands.Run(command, ct);
         if (!result.IsSuccess)
         {
-            return new Error(Objection(result));
+            return Error.Failure(Objection(result));
         }
 
         return ComposeProject.Parse(result.StandardOutput);

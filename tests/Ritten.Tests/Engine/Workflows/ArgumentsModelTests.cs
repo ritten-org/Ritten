@@ -112,7 +112,7 @@ public class ArgumentsModelTests : IDisposable
         var settings = Model.Read(project.Value.ShouldNotBeNull(), None);
 
         settings.IsError.ShouldBeTrue();
-        settings.Errors.ShouldHaveSingleItem().Cause.ShouldBeOfType<JsonException>();
+        settings.Errors.ShouldHaveSingleItem().ShouldBeOfType<Diagnostic>().Cause.ShouldBeOfType<JsonException>();
     }
 
     [Fact]

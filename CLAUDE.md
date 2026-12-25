@@ -35,7 +35,7 @@ All jobs accept `--verbose`/`-v`, `--quiet`/`-q`, `--dry-run`, and `--auto-appro
 
 ## Architecture
 
-Projects: `src/Ritten.Core` is the engine — package `Ritten.Core`, released in lockstep with the tool — and `src/Ritten` is the tool (domain modules, workflows, `Program.cs`), referencing it. The engine references no domain module; the compiler enforces the boundary. Engine namespaces map to intent: `Ritten.Contracts` holds the facts steps and rules consume (the step model plus injected run facts like `WorkflowJob`/`WorkflowEnvironment`); `Ritten.Engine` is the application front door (`WorkflowApplication` and its builder, `Result`/`Error`, `RittenProject`, the CLI vocabulary), with `.Workflows` for the declaration model (`IWorkflow`/`Job`/settings), `.Runs` for one run's assembly and execution, and `.Runtimes`/`.Rules`/`.DryRun`/`.FileSystem` as before; `Ritten.Reporting` owns both output channels — the console narrative (`IWorkflowLog`/`IWorkflowConsole`/`IProgressReporter`) and the build report.
+Projects: `src/Ritten.Core` is the engine — package `Ritten.Core`, released in lockstep with the tool — and `src/Ritten` is the tool (domain modules, workflows, `Program.cs`), referencing it. The engine references no domain module; the compiler enforces the boundary. Engine namespaces map to intent: `Ritten.Contracts` holds the facts steps and rules consume (the step model plus injected run facts like `WorkflowJob`/`WorkflowEnvironment`); `Ritten.Engine` is the application front door (`WorkflowApplication` and its builder, `Diagnostic`, `RittenProject`, the CLI vocabulary), with `.Workflows` for the declaration model (`IWorkflow`/`Job`/settings), `.Runs` for one run's assembly and execution, and `.Runtimes`/`.Rules`/`.DryRun`/`.FileSystem` as before; `Ritten.Reporting` owns both output channels — the console narrative (`IWorkflowLog`/`IWorkflowConsole`/`IProgressReporter`) and the build report.
 
 ### Engine (`src/Ritten.Core`: `Contracts/`, `Engine/`, `Reporting/`)
 
@@ -76,7 +76,7 @@ Each domain folder — `Changelogs/`, `CodeCoverage/`, `Commands/`, `DotNet/`, `
 
 **Files are written whole, through `FileExtensions`.** `await file.WriteAllText(text)` is atomic and keeps the file's permissions; `ReadAllTextIfExists` reads one that may not be there. Don't open a stream to replace a file's contents by hand.
 
-**Errors flow through `Engine/Result<T>` and `Error`** (accumulated, not thrown) for configuration and client calls; exceptions are reserved for programming errors.
+**Errors flow through `Wolfe.Toolbox.Results`' `Result<T>` and `Error`** (`Diagnostic` when there is an exception or copyable content to carry) (accumulated, not thrown) for configuration and client calls; exceptions are reserved for programming errors.
 
 ## Testing conventions
 

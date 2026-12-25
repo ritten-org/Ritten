@@ -1,10 +1,10 @@
 using Ritten.Contracts;
 using Ritten.DotNet;
-using Ritten.Engine;
 using Ritten.Engine.Workflows;
 using Ritten.Tests.Support;
 using Ritten.Workflows.DotNetPackage;
 using Ritten.Workflows.DotNetTool;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Tests.Engine.Workflows;
 
@@ -109,7 +109,7 @@ public class WorkflowSetTests
     public void Validate_RunsTheRulesTheApplicationRegisters()
     {
         var rule = Substitute.For<IJobRule>();
-        rule.Check(Arg.Any<IJob>()).Returns([new Error("House rule broken.")]);
+        rule.Check(Arg.Any<IJob>()).Returns([Error.Failure("House rule broken.")]);
         var registry = new WorkflowSet([new FakeWorkflow("fake", new TestJob())]);
 
         registry.Validate([rule]).ShouldHaveSingleItem().Message.ShouldBe("fake verify: House rule broken.");

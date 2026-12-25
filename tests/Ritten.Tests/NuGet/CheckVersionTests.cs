@@ -27,7 +27,7 @@ public class CheckVersionTests
         var result = Step().Run(_release, Project("1.2.0"), state, null);
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("already published");
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain("already published");
         _versionSection.Tone.ShouldBe(ReportTone.Failure);
         _versionSection.Entries.ShouldHaveSingleItem().ToMarkdown().ShouldContain("1.3.0");
     }
@@ -40,7 +40,7 @@ public class CheckVersionTests
         var result = Step().Run(_release, Project("1.2.0"), state, null);
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("must be higher than");
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain("must be higher than");
         _versionSection.Tone.ShouldBe(ReportTone.Failure);
     }
 
@@ -52,7 +52,7 @@ public class CheckVersionTests
 
         var result = Step().Run(_release, Project("1.2.0"), state, null);
 
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("on the 1.x line");
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain("on the 1.x line");
     }
 
     [Fact]
@@ -129,7 +129,7 @@ public class CheckVersionTests
         var result = Step().Run(_release, Project("1.2.0"), AtRest(), Changed("src/My.Package/Thing.cs"));
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("bump <Version>");
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain("bump <Version>");
         _versionSection.Tone.ShouldBe(ReportTone.Failure);
         _versionSection.Entries.ShouldHaveSingleItem().ToMarkdown().ShouldContain("the merge is the release");
     }
@@ -191,7 +191,7 @@ public class CheckVersionTests
         var result = Step().Run(_release, Project("1.2.0"), AtRest(), null);
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain(nameof(ReadShippedChanges));
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain(nameof(ReadShippedChanges));
     }
 
     private static ReleaseState AtRest() =>

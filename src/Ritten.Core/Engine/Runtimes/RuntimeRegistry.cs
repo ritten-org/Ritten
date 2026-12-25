@@ -1,3 +1,5 @@
+using Wolfe.Toolbox.Results;
+
 namespace Ritten.Engine.Runtimes;
 
 /// <summary>
@@ -33,7 +35,7 @@ public sealed class RuntimeRegistry
             .. _runtimes
                 .GroupBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
                 .Where(g => g.Count() > 1)
-                .Select(g => Result.Error($"Two runtimes are registered under the name '{g.Key}'."))
+                .Select(g => Error.Invalid($"Two runtimes are registered under the name '{g.Key}'."))
         ];
 
         // A runtime that doesn't claim its own markers would leave them visible in the filtered
@@ -42,7 +44,7 @@ public sealed class RuntimeRegistry
         {
             errors.AddRange(runtime.Markers
                 .Where(marker => !runtime.Claims.Contains(marker))
-                .Select(marker => Result.Error($"The {runtime.Name} runtime detects on '{marker}' but doesn't claim it.")));
+                .Select(marker => Error.Invalid($"The {runtime.Name} runtime detects on '{marker}' but doesn't claim it.")));
         }
 
         return errors;
@@ -74,7 +76,7 @@ public sealed class RuntimeRegistry
             [var single] => Select(single.Runtime, environment),
             // Two survivors, or none left because every match subsumed another: the model has no
             // answer, and guessing here would run the wrong runtime's side effects.
-            _ => Result.Error($"Runtime detection is ambiguous between: {string.Join(", ", matches.Select(m => m.Runtime.Name))}.")
+            _ => Error.Invalid($"Runtime detection is ambiguous between: {string.Join(", ", matches.Select(m => m.Runtime.Name))}.")
         };
     }
 

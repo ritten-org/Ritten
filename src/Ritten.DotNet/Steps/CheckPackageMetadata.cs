@@ -1,6 +1,6 @@
 using Ritten.Contracts;
-using Ritten.Engine;
 using Ritten.Reporting;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.DotNet.Steps;
 
@@ -25,7 +25,7 @@ public class CheckPackageMetadata(IWorkflowReport report)
             if (Required(package.Metadata) is { Count: > 0 } missing)
             {
                 failures.Add($"**{package.Name}** is missing {Join(missing, markdown: true)}.");
-                errors.Add(new Error($"{package.Name} is missing {Join(missing, markdown: false)}."));
+                errors.Add(Error.Failure($"{package.Name} is missing {Join(missing, markdown: false)}."));
             }
 
             if (Recommended(package.Metadata) is { Count: > 0 } absent)

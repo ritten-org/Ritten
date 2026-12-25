@@ -5,6 +5,7 @@ using Ritten.Engine.Runs;
 using Ritten.Engine.Runtimes;
 using Ritten.Engine.Workflows;
 using Ritten.Reporting;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Engine;
 
@@ -58,12 +59,12 @@ public sealed class WorkflowApplication : IDisposable, IAsyncDisposable
     /// <param name="ct">Cancellation token.</param>
     public async Task<Result<SelectedWorkflow>> SelectWorkflow(string directory, string? workflow = null, CancellationToken ct = default)
     {
-        var known = Result.Error($"Known workflows: {string.Join(", ", _workflows.Names)}.");
+        var known = Error.Invalid($"Known workflows: {string.Join(", ", _workflows.Names)}.");
 
         var resolved = await RittenProject.Resolve(directory, _projectFileName, ct);
         if (resolved.IsError)
         {
-            return new Result<SelectedWorkflow>(resolved.Errors);
+            return resolved.Errors;
         }
 
         var project = resolved.Value;
@@ -72,28 +73,30 @@ public sealed class WorkflowApplication : IDisposable, IAsyncDisposable
         {
             if (_workflows.Find(declared.Value) is not { } workflow2)
             {
-                return new Result<SelectedWorkflow>([
-                    Result.Error($"'{project.FilePath}' declares the unknown workflow '{declared.Value}'."),
+                return new[]
+                {
+                    Error.Invalid($"'{project.FilePath}' declares the unknown workflow '{declared.Value}'."),
                     known
-                ]);
+                };
             }
 
             // Error if manually specified workflow clashes with project workflow.
             return workflow is { Length: > 0 } named && !string.Equals(named, workflow2.Name, StringComparison.OrdinalIgnoreCase)
-                ? new Result<SelectedWorkflow>([
-                    Result.Error($"'{project.FilePath}' declares the {workflow2.Label} workflow, so '{named}' can't be run here."),
-                    Result.Error("Change the \"workflow\" key to run a different one.")
-                ])
+                ? new[]
+                {
+                    Error.Invalid($"'{project.FilePath}' declares the {workflow2.Label} workflow, so '{named}' can't be run here."),
+                    Error.Invalid("Change the \"workflow\" key to run a different one.")
+                }
                 : new SelectedWorkflow(workflow2, project);
         }
 
         // No project file declared in the directory, check the user args.
-        var undeclared = declared.Errors.First();
+        var undeclared = declared.Errors.FirstError;
         if (workflow is { Length: > 0 } name)
         {
             return _workflows.Find(name) is { } named
                 ? new SelectedWorkflow(named, project) { MissingProjectReason = undeclared }
-                : new Result<SelectedWorkflow>([Result.Error($"There is no workflow named '{name}'."), known]);
+                : new[] { Error.Invalid($"There is no workflow named '{name}'."), known };
         }
 
         if (await _workflows.IsCompatible(new PhysicalDirectory(directory), ct) is { } recognised)
@@ -101,7 +104,7 @@ public sealed class WorkflowApplication : IDisposable, IAsyncDisposable
             return new SelectedWorkflow(recognised.Workflow, project, recognised.Reason) { MissingProjectReason = undeclared };
         }
 
-        return new Result<SelectedWorkflow>([undeclared, known]);
+        return new[] { undeclared, known };
     }
 
     /// <summary>
@@ -125,8 +128,8 @@ public sealed class WorkflowApplication : IDisposable, IAsyncDisposable
         if (job is null)
         {
             return ConfigurationError(console, [
-                Result.Error($"The {resolved.Workflow.Label} workflow has no job named '{args.Job}'."),
-                Result.Error($"Known jobs: {string.Join(", ", jobs.Select(j => j.Name))}.")
+                Error.Invalid($"The {resolved.Workflow.Label} workflow has no job named '{args.Job}'."),
+                Error.Invalid($"Known jobs: {string.Join(", ", jobs.Select(j => j.Name))}.")
             ]);
         }
 
@@ -161,7 +164,7 @@ public sealed class WorkflowApplication : IDisposable, IAsyncDisposable
             return arguments;
         }
 
-        return Validate(workflow, job, arguments.Value, args.DryRun, log) is { Count: > 0 } invalid ? new Result<object>(invalid) : arguments;
+        return Validate(workflow, job, arguments.Value, args.DryRun, log) is { Count: > 0 } invalid ? invalid.ToErrors() : arguments;
     }
 
     /// <summary>
@@ -178,17 +181,17 @@ public sealed class WorkflowApplication : IDisposable, IAsyncDisposable
         var console = _runtime.CreateConsole(options.LogLevel);
         if (!_workflows.Workflows.Contains(workflow))
         {
-            return ConfigurationError(console, [Result.Error($"The {workflow.Label} workflow isn't one this application runs.")]);
+            return ConfigurationError(console, [Error.Invalid($"The {workflow.Label} workflow isn't one this application runs.")]);
         }
 
         if (!workflow.Jobs.Contains(job))
         {
-            return ConfigurationError(console, [Result.Error($"The {workflow.Label} workflow has no {job.Name} job.")]);
+            return ConfigurationError(console, [Error.Invalid($"The {workflow.Label} workflow has no {job.Name} job.")]);
         }
 
         if (!job.ArgumentsType.IsInstanceOfType(arguments))
         {
-            return ConfigurationError(console, [Result.Error($"The {job.Name} job runs with {job.ArgumentsType.Name}, not {arguments.GetType().Name}.")]);
+            return ConfigurationError(console, [Error.Invalid($"The {job.Name} job runs with {job.ArgumentsType.Name}, not {arguments.GetType().Name}.")]);
         }
 
         var selected = new SelectedWorkflow(workflow, RittenProject.At(directory, _projectFileName));
@@ -253,7 +256,7 @@ public sealed class WorkflowApplication : IDisposable, IAsyncDisposable
         }
         catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
         {
-            return ConfigurationError(console, [Result.Error(exception.Message, exception)]);
+            return ConfigurationError(console, [Diagnostic.Invalid(exception.Message, exception)]);
         }
 
         var result = await runner.Run(ct);

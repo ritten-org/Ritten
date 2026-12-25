@@ -96,7 +96,7 @@ public class EnsureRittenProjectTests
         var result = await Step().Run(Found("src/Thing/Thing.csproj"), TestContext.Current.CancellationToken);
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("--workflow");
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain("--workflow");
     }
 
     [Fact]

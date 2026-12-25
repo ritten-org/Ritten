@@ -2,6 +2,7 @@ using NuGet.Versioning;
 using Ritten.Contracts.FileSystem;
 using Ritten.DotNet;
 using Ritten.Tests.Support;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Tests.DotNet;
 
@@ -72,7 +73,7 @@ public class DotNetClientVersionTests
         _files["Directory.Build.props"].Writes.ShouldBe(0);
     }
 
-    private Task<Ritten.Engine.Result<IReadOnlyList<string>>> Set(string[] projects, string current, string version) =>
+    private Task<Result<IReadOnlyList<string>>> Set(string[] projects, string current, string version) =>
         _client.SetVersion(
             new SetVersionArgs
             {

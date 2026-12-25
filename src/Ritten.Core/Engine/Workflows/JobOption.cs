@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Engine.Workflows;
 
@@ -61,17 +62,22 @@ public sealed class JobOption
     /// <returns>Why the value couldn't be set; empty once it is.</returns>
     public IReadOnlyList<Error> Set(object arguments, object? given)
     {
-        var value = IsFlag
-            ? given is true ? Read(JsonValue.Create(true)) : null
-            : given is null ? null : new Result<object>(given);
-        if (value is { IsError: true })
+        if (IsFlag)
         {
-            return value.Errors;
+            if (given is not true)
+            {
+                return [];
+            }
+
+            if (!Read(JsonValue.Create(true)).TryGetValue(out given, out var errors))
+            {
+                return errors;
+            }
         }
 
-        if (value?.Value is { } set)
+        if (given is not null)
         {
-            Property.SetValue(arguments, set);
+            Property.SetValue(arguments, given);
         }
 
         return [];
@@ -82,16 +88,16 @@ public sealed class JobOption
         try
         {
             return value.Deserialize(Property.PropertyType, ArgumentsModel.SerializerOptions) is { } read
-                ? new Result<object>(read)
-                : Result.Error($"'--{Name}' needs a value.");
+                ? read
+                : Error.Invalid($"'--{Name}' needs a value.");
         }
         catch (JsonException exception)
         {
             // The serializer names the type, which means nothing to whoever typed the value.
             var type = Nullable.GetUnderlyingType(Property.PropertyType) ?? Property.PropertyType;
             return type.IsEnum
-                ? Result.Error($"'--{Name}' takes {Choices(type)}, not '{value}'.", exception)
-                : Result.Error(exception.Message, exception);
+                ? Diagnostic.Invalid($"'--{Name}' takes {Choices(type)}, not '{value}'.", exception)
+                : Diagnostic.Invalid(exception.Message, exception);
         }
     }
 

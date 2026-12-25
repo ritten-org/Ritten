@@ -79,7 +79,7 @@ public class DotnetToolInstallTests
         var result = await Step().Run(new ForceReinstall(false), packages, Packed("My.Library.1.2.0.nupkg"), TestContext.Current.CancellationToken);
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("PackAsTool");
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain("PackAsTool");
         await _dotnet.DidNotReceive().ToolInstall(Arg.Any<ToolInstallArgs>(), Arg.Any<CancellationToken>());
     }
 
@@ -89,7 +89,7 @@ public class DotnetToolInstallTests
         var result = await Step().Run(new ForceReinstall(false), Tool("1.2.0"), Packed("Other.Package.1.2.0.nupkg"), TestContext.Current.CancellationToken);
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("My.Tool.1.2.0.nupkg");
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain("My.Tool.1.2.0.nupkg");
         await _dotnet.DidNotReceive().ToolInstall(Arg.Any<ToolInstallArgs>(), Arg.Any<CancellationToken>());
     }
 

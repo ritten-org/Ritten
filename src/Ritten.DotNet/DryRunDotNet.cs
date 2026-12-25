@@ -1,8 +1,8 @@
 using NuGet.Versioning;
 using Ritten.Commands;
 using Ritten.Contracts.FileSystem;
-using Ritten.Engine;
 using Ritten.Reporting;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.DotNet;
 
@@ -44,7 +44,8 @@ internal class DryRunDotNet(IWorkflowLog log, IDotNet inner) : IDotNet
     public Task<Result<IReadOnlyList<string>>> SetVersion(SetVersionArgs args, CancellationToken ct = default)
     {
         log.Skipped($"Would set the version to {args.Version}.");
-        return Task.FromResult(Result.Success<IReadOnlyList<string>>([]));
+        IReadOnlyList<string> written = [];
+        return Task.FromResult<Result<IReadOnlyList<string>>>(written);
     }
 
     /// <inheritdoc />

@@ -2,8 +2,8 @@ using System.Text.Json;
 using NuGet.Versioning;
 using Ritten.Commands;
 using Ritten.Contracts.FileSystem;
-using Ritten.Engine;
 using Ritten.Git;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.DotNet;
 
@@ -47,12 +47,12 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
             List<Error> errors = [];
             if (string.IsNullOrEmpty(packageId))
             {
-                errors.Add($"'{file.Name}' does not set a PackageId.");
+                errors.Add(Error.Invalid($"'{file.Name}' does not set a PackageId."));
             }
 
             if (string.IsNullOrEmpty(version))
             {
-                errors.Add($"'{file.Name}' does not set a Version.");
+                errors.Add(Error.Invalid($"'{file.Name}' does not set a Version."));
             }
 
             return errors;
@@ -368,7 +368,7 @@ internal class DotNetClient(ICommandRunner commands, IFileSystem fileSystem) : I
 
         if (written.Count == 0)
         {
-            return Result.Error(
+            return Error.Invalid(
                 $"Nothing declares <Version>{current}</Version>, so there's no version to rewrite. " +
                 "Set it in the project file or Directory.Build.props, or pass the version to the tools that compute it.");
         }

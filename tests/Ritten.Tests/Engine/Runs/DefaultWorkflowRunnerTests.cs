@@ -2,6 +2,7 @@ using Ritten.Contracts;
 using Ritten.Engine.Runs;
 using Ritten.Reporting;
 using Ritten.Tests.Engine.Helpers;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Tests.Engine.Runs;
 
@@ -91,7 +92,7 @@ public class DefaultWorkflowRunnerTests
     public async Task RunWorkflow_StepFailsButAsksToContinue_StillFailsTheWorkflow()
     {
         // Arrange
-        var failed = new StepResult(ExitCode.Failed, Continue: true, ["Failed, but not fatally."]);
+        var failed = new StepResult(ExitCode.Failed, Continue: true, [Error.Failure("Failed, but not fatally.")]);
         var step1 = new TestStepA { OnRun = _ => Task.FromResult(failed) };
         var step2 = new TestStepB();
 
@@ -197,7 +198,7 @@ public class DefaultWorkflowRunnerTests
         // Assert
         var failure = summary.FailedStep.ShouldNotBeNull();
         failure.Step.StepType.ShouldBe(typeof(TestStepB));
-        failure.Result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldBe("Broken.");
+        failure.Result.Errors.ShouldHaveSingleItem().Message.ShouldBe("Broken.");
     }
 
     [Fact]

@@ -39,10 +39,7 @@ public class CheckChangelogLinks(IWorkflowLog log, IWorkflowReport report, IChan
             report.Section(SectionName.Changelog)
                 .Failure($"The version links in `{changelogFile.File}` are missing or out of date. Replace the link block at the bottom of the file with:\n```\n{block}\n```");
 
-            return new Error($"The version links in {changelogFile.File} are missing or out of date. Expected:")
-            {
-                Verbatim = block
-            };
+            return Diagnostic.Failure($"The version links in {changelogFile.File} are missing or out of date. Expected:", verbatim: block);
         }
 
         log.Detail("The version links are up to date.");

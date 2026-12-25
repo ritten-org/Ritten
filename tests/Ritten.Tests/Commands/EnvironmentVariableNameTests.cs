@@ -18,7 +18,7 @@ public class EnvironmentVariableNameTests
     [InlineData("A B")]
     [InlineData("A=B")]
     public void Parse_RefusesWhatNoShellCouldName(string value) =>
-        EnvironmentVariableName.Parse(value).Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldBe(
+        EnvironmentVariableName.Parse(value).Errors.ShouldHaveSingleItem().Message.ShouldBe(
             $"'{value}' is not an environment variable name: a letter or underscore, then letters, digits and underscores.");
 
     [Fact]

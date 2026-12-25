@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text;
-using Ritten.Engine;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Contracts;
 
@@ -32,14 +32,14 @@ public sealed record PullRequestArtifactName
         var normalised = Normalize(value);
         if (normalised.Length == 0)
         {
-            return new Error($"'{value}' has no letters or numbers.");
+            return Error.Invalid($"'{value}' has no letters or numbers.");
         }
 
         // A pull request's artifacts are addressed by name or by number in the same place, so a
         // name of digits alone would address whichever artifact has that number.
         if (normalised.All(char.IsAsciiDigit))
         {
-            return new Error($"'{value}' must contain letters.");
+            return Error.Invalid($"'{value}' must contain letters.");
         }
 
         return new PullRequestArtifactName(normalised);

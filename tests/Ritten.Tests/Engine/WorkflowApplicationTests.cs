@@ -44,7 +44,7 @@ public class WorkflowApplicationTests : IDisposable
 
         var application = builder.Build();
 
-        application.Errors.ShouldNotBeNull().ShouldContain(e => e.Message == "'read projects' needs a IDotNet, which no service registers.");
+        application.Errors.ShouldContain(e => e.Message == "'read projects' needs a IDotNet, which no service registers.");
     }
 
     [Fact]
@@ -118,7 +118,7 @@ public class WorkflowApplicationTests : IDisposable
 
         var application = builder.Build();
 
-        application.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("can't be required");
+        application.Errors.ShouldHaveSingleItem().Message.ShouldContain("can't be required");
     }
 
     [Fact]

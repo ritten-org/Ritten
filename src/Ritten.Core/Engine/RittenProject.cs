@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Wolfe.Toolbox.Results;
 
 namespace Ritten.Engine;
 
@@ -78,7 +79,7 @@ public sealed class RittenProject
     {
         if (IsSynthetic)
         {
-            return Result.Error($"No {FileName} found in '{Directory}' or any parent directory.");
+            return Error.NotFound($"No {FileName} found in '{Directory}' or any parent directory.");
         }
 
         if (Settings.TryGetProperty("workflow", out var workflowProp))
@@ -89,7 +90,7 @@ public sealed class RittenProject
                 return workflow;
             }
         }
-        return Result.Error($"'{FilePath}' does not declare which workflow it runs; set \"workflow\".");
+        return Error.Invalid($"'{FilePath}' does not declare which workflow it runs; set \"workflow\".");
     }
 
     /// <summary>
@@ -116,7 +117,7 @@ public sealed class RittenProject
                 }
                 catch (JsonException exception)
                 {
-                    return Result.Error($"Could not read '{path}': {exception.Message}", exception);
+                    return Diagnostic.Invalid($"Could not read '{path}': {exception.Message}", exception);
                 }
             }
 

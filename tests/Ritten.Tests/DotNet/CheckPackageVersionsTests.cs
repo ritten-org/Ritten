@@ -30,7 +30,7 @@ public class CheckPackageVersionsTests
         var result = Step().Run(Project("My.Package", "1.2.0"), Packages(("My.Package.Core", "1.1.0"), ("My.Package", "1.2.0")));
 
         result.IsFailure.ShouldBeTrue();
-        result.Errors.ShouldNotBeNull().ShouldHaveSingleItem().Message.ShouldContain("My.Package.Core is 1.1.0");
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain("My.Package.Core is 1.1.0");
         _versionSection.Tone.ShouldBe(ReportTone.Failure);
     }
 
