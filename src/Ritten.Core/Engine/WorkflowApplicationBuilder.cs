@@ -10,7 +10,7 @@ using Ritten.Engine.Runs;
 using Ritten.Engine.Runtimes;
 using Ritten.Engine.Workflows;
 using Ritten.Reporting;
-using Spectre.Console;
+using Wolfe.Toolbox.Spectre;
 using Wolfe.Toolbox.Results;
 
 namespace Ritten.Engine;
@@ -152,7 +152,7 @@ public sealed class WorkflowApplicationBuilder : IWorkflowBuilder
         services.TryAddScoped<IWorkflowRunner, DefaultWorkflowRunner>();
         services.TryAddScoped<IFileSystem, ProjectFileSystem>();
         services.TryAddScoped<IProjectFiles, ProjectFileClient>();
-        services.TryAddSingleton<IWorkflowPrompt>(_ => new ConsolePrompt(AnsiConsole.Console));
+        services.TryAddSingleton<IWorkflowPrompt>(_ => new ConsolePrompt(ConsoleFactory.Create(Console.Out)));
         services.TryAddSingleton(new RunContext());
         services.TryAddSingleton(new PullRequest());
         services.TryAddScoped<IPullRequestLabels, NoPullRequestLabels>();

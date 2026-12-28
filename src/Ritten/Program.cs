@@ -6,8 +6,8 @@ using Ritten.Forgejo;
 using Ritten.GitHub;
 using Ritten.OpenTelemetry;
 using Ritten.Workflows;
-using Wolfe.CommandLine;
-using Wolfe.CommandLine.Completions;
+using Wolfe.Toolbox.CommandLine;
+using Wolfe.Toolbox.CommandLine.Completions;
 
 var builder = WorkflowApplication.CreateBuilder();
 
