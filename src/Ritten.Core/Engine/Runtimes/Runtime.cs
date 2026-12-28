@@ -1,5 +1,5 @@
 using Ritten.Reporting;
-using Spectre.Console;
+using Wolfe.Toolbox.Spectre;
 
 namespace Ritten.Engine.Runtimes;
 
@@ -41,5 +41,5 @@ public abstract class Runtime
     /// </summary>
     /// <param name="level">The lowest level of message the console should print.</param>
     public virtual IWorkflowConsole CreateConsole(WorkflowLogLevel level) =>
-        new SpectreWorkflowConsole(AnsiConsole.Console, level);
+        new SpectreWorkflowConsole(ConsoleFactory.Create(Console.Out), level);
 }
